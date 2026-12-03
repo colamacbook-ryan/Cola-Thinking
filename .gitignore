@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Build
+.next/
+out/
+dist/
+build/
+
+# Env / secrets — KHÔNG BAO GIỜ commit file chứa secret thật
+.env
+.env*.local
+.env.development
+.env.production
+*.key
+*.pem
+*.p12
+*.pfx
+vault/
+secrets/
+.secrets/
+
+# Logs / OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editor / test
+.idea/
+.vscode/
+coverage/
+*.tsbuildinfo
