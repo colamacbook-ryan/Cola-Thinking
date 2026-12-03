@@ -112,16 +112,16 @@ Mọi API đều kiểm tra đăng nhập + quyền sở hữu trước khi tr�
 
 Sau khi đăng nhập lần đầu, user bắt buộc nhập SĐT mới dùng tiếp. Hiện tại chỉ nhập rồi cho qua tạm, **không gửi SMS**; SĐT lưu vào `user.phone`, `user.phoneVerified` luôn `false`. Chỗ cắm OTP sau này: `src/app/api/me/phone/route.ts` + cột `phoneVerified` + bảng `verification` của BetterAuth đã có sẵn.
 
-## Deploy lên VPS + domain mm.genos.top
+## Deploy lên VPS + domain mm.genos.top (hướng A — đã chốt)
 
 ```bash
 # Trên VPS (đã có Docker + nginx + file .env):
-git clone https://github.com/colamacbook-ryan/Cola-Thinking.git
-cd Cola-Thinking
+git clone https://github.com/colamacbook-ryan/Cola-Thinking.git /opt/cola-thinking
+cd /opt/cola-thinking
 cp .env.example .env   # điền giá trị thật, KHÔNG commit
 docker compose up -d --build
 docker compose exec app npx drizzle-kit migrate
-# Nginx: xem deploy/nginx/mm.genos.top.conf
+# Nginx: vhost copy đúng mẫu vent.genos.top (proxy về 127.0.0.1:3000)
 sudo cp deploy/nginx/mm.genos.top.conf /etc/nginx/sites-available/mm.genos.top
 sudo ln -s /etc/nginx/sites-available/mm.genos.top /etc/nginx/sites-enabled/
 sudo certbot --nginx -d mm.genos.top
@@ -129,6 +129,8 @@ sudo nginx -t && sudo systemctl reload nginx
 ```
 
 Auto-update từ GitHub: `bash scripts/update.sh` (git pull + docker compose up -d --build + migrate), gắn cron nếu cần.
+
+**Lưu ý DNS:** certbot chỉ cấp được chứng chỉ khi bản ghi A của mm.genos.top đã trỏ về VPS 34.87.113.70. Hiện domain vẫn trỏ qua Cloudflare proxy (trả 530) — cần người có quyền Cloudflare sửa bản ghi A rồi mới chạy certbot. Trước lúc đó, app vẫn chạy được qua `http://<IP-VPS>:3000` nội bộ và kiểm bằng `curl -H "Host: mm.genos.top" http://127.0.0.1:3000` trên VPS.
 
 ## Quyết định đã chốt
 
@@ -140,6 +142,6 @@ Auto-update từ GitHub: `bash scripts/update.sh` (git pull + docker compose up 
 
 ## Việc đang chờ Ryan
 
-1. **Hướng sửa domain mm.genos.top (chưa chọn):** A — A-proxy + nginx + certbot theo mẫu vent (vhost mẫu đã có trong `deploy/nginx/`), hay B — Cloudflare Tunnel. Hiện domain trả 530 (trỏ qua Cloudflare proxy, chưa có vhost/cert trên VPS).
-2. **Google OAuth thật:** đưa Google OAuth Client ID/Secret của tài khoản Google công ty để bật nút đăng nhập Google (chưa có thì vẫn dùng Email/pass bình thường).
-3. **Postgres/Docker local:** máy dev hiện tại không có Postgres và Docker nên chưa chạy thử server thật được — chỉ mới build + test xanh. Cần VPS hoặc máy có Docker để chạy thử đăng nhập + nhập SĐT thật.
+1. **Hướng sửa domain mm.genos.top — ĐÃ CHỐT HƯỚNG A (Ryan 04/12, bấm nút A qua Telegram):** bản ghi A proxy về VPS 34.87.113.70 + vhost nginx + certbot, theo mẫu vent.genos.top đang chạy tốt. KHÔNG làm hướng B (Cloudflare Tunnel). Vhost mẫu đã có trong `deploy/nginx/` (copy đúng mẫu vent: proxy về 127.0.0.1:3000, certbot quản TLS). Còn cần: ai có quyền Cloudflare sửa bản ghi A của mm.genos.top trỏ về 34.87.113.70 (hiện domain đang trỏ qua Cloudflare proxy về IP Cloudflare, trả 530) — xem mục Deploy bên dưới.
+2. **Google OAuth thật:** Ryan sẽ đưa Google OAuth Client ID/Secret của tài khoản Google công ty sau — CHƯA CÓ lúc này. Code đã để sẵn chỗ cắm qua biến môi trường `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`; chưa điền thì app chạy bình thường bằng Email/mật khẩu, nút Google ẩn.
+3. **Deploy lên VPS:** đang triển khai theo hướng A (thư mục `/opt/cola-thinking`, Postgres bằng Docker, script auto-update từ GitHub). Xem mục Deploy lên VPS + domain mm.genos.top bên dưới.
