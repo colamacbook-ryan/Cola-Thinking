@@ -22,7 +22,7 @@ export default async function ProjectPage({
 }) {
   const user = await getSessionUser();
   if (!user) redirect("/login");
-  if (!user.phone) redirect("/phone");
+  if (!user.phone) redirect("/onboarding/phone");
 
   const id = (await params).id;
   const rows = await db.select().from(projects).where(eq(projects.id, id)).limit(1);

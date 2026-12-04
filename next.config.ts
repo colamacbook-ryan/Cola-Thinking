@@ -8,7 +8,8 @@ const nextConfig: NextConfig = {
       { source: "/dang-nhap", destination: "/login", permanent: true },
       { source: "/dang-ky", destination: "/register", permanent: true },
       { source: "/bang-dieu-khien", destination: "/dashboard", permanent: true },
-      { source: "/nhap-sdt", destination: "/phone", permanent: true },
+      { source: "/nhap-sdt", destination: "/onboarding/phone", permanent: true },
+      { source: "/phone", destination: "/onboarding/phone", permanent: true },
       { source: "/quan-tri", destination: "/admin", permanent: true },
       { source: "/du-an/:id", destination: "/project/:id", permanent: true },
     ];

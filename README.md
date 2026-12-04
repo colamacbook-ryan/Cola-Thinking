@@ -2,11 +2,16 @@
 
 Cola-Thinking — SaaS vẽ ý tưởng dự án dạng mindmap / sơ đồ kéo thả kiểu n8n.
 
-- 20 loại node có icon + màu riêng (Kích hoạt, Webhook, HTTP/API, Code, AI, Email, Ghi chú, Quyết định, Bắt đầu, Kết thúc…)
-- Dây có mũi tên định hướng, 3 kiểu cong / góc vuông / thẳng, nối cả 4 phía của node, 2 node nối được nhiều dây (dây tự xòe ra)
-- Chú thích riêng từng node và dây, hiện bong bóng tròn (i) màu kem, bấm mới mở
-- Tự lưu, zoom / pan, xuất PNG toàn bộ sơ đồ, PDF 1 trang, JSON để AI đọc hiểu ngay
-- Đăng nhập Google + Email/mật khẩu, vai trò admin / user, sau login lần đầu bắt buộc nhập SĐT
+**Đang chạy live: https://mm.genos.top** (VPS gen-vps 34.87.113.70, Docker app + Postgres, nginx + HTTPS).
+
+## Tính năng đã có (04/12/2026)
+
+- **Mindmap kéo thả kiểu n8n:** 20 loại node có icon + màu riêng (Kích hoạt, Webhook, HTTP/API, Code, AI, Email, Ghi chú, Quyết định, Bắt đầu, Kết thúc…); dây có mũi tên định hướng, 3 kiểu cong / góc vuông / thẳng, nối cả 4 phía của node, 2 node nối được nhiều dây (dây tự xòe ra); chú thích riêng từng node và dây, hiện bong bóng tròn (i) màu kem kế bên node/dây, bấm mới mở; tự lưu, zoom / pan, quản lý theo dự án (tạo/mở/đổi tên/xóa).
+- **Xuất sơ đồ:** PNG toàn bộ sơ đồ, PDF 1 trang, JSON (`format: "cola-thinking-diagram"`, `version: 1`) để AI đọc hiểu ngay — node, dây có hướng + nhãn 2 đầu, phía nối, kiểu dây, vị trí, chú thích.
+- **Đăng nhập:** Google OAuth + Email/mật khẩu (BetterAuth, mật khẩu băm scrypt).
+- **SĐT lần đầu:** sau khi đăng nhập lần đầu, user bắt buộc nhập SĐT mới vào được dashboard (xem mục SĐT bên dưới).
+- **Quản trị:** trang `/admin` chỉ cho role `admin` — xem hết user/dự án, đổi vai trò user. User thường chỉ thấy dự án của mình.
+- **Route tiếng Anh** (giao diện hiển thị vẫn tiếng Việt): `/login`, `/register`, `/dashboard`, `/onboarding/phone`, `/admin`, `/project/[id]`, `/auth/error`. URL tiếng Việt cũ (`/dang-nhap`, `/dang-ky`, `/bang-dieu-khien`, `/nhap-sdt`, `/quan-tri`, `/du-an/[id]`) redirect 301 sang route mới.
 
 ## Giấy phép — Cấm sao chép thương mại
 
@@ -15,13 +20,18 @@ Repo này là public để xem và học hỏi, **không được dùng cho mụ
 Giấy phép: PolyForm Noncommercial License 1.0.0 — xem file [LICENSE](LICENSE).
 Chỉ được dùng cho mục đích phi thương mại (học tập, nghiên cứu, cá nhân). Mọi hình thức sao chép, phân phối hay dùng để kinh doanh đều cần xin phép trước.
 
-## Giai đoạn
-
-**Demo** (Ryan 27/11): tài khoản test để mở cho dễ thử, nhưng secret thật KHÔNG BAO GIỜ được ngoại lệ. Database chuẩn chuyên nghiệp ngay từ đầu (bảng riêng + khóa ngoại thật + migration), kể cả giai đoạn demo.
-
 ## Công nghệ
 
-Next.js 16 (App Router, TypeScript) + Tailwind CSS 4 · BetterAuth (Google + Email/pass, mật khẩu băm scrypt) · Postgres 16 + Drizzle ORM + migration · React Flow (canvas) · Docker + docker-compose · Vitest.
+Next.js 16 (App Router, TypeScript) + Tailwind CSS 4 · BetterAuth 1.7.29 (Google + Email/pass) · Postgres 16 + Drizzle ORM + migration · React Flow (canvas) · Docker + docker-compose · Vitest.
+
+## Đăng nhập Google — trạng thái
+
+- OAuth client đã tạo trong Google Cloud project **Gen-Studio** (Web application, Enabled): origin `https://mm.genos.top`, redirect `https://mm.genos.top/api/auth/callback/google`. Client ID/Secret chỉ nằm trong file `.env` trên VPS, không có trong repo.
+- Nút Google hiện ở cả `/login` và `/register`, dùng chung 1 component (`src/components/auth/google-signin-button.tsx`): tài khoản Google mới toanh thì tự tạo tài khoản và vào `/onboarding/phone`; tài khoản Google trùng email với tài khoản Email/pass có sẵn thì tự liên kết và đăng nhập luôn.
+- **Chống Pre-hijacking (vá 04/12 theo review của Gemini):** app chưa có luồng xác minh email nên tài khoản Email/pass luôn có `emailVerified=false`. Khi Google liên kết vào tài khoản chưa xác minh, hook `databaseHooks.account.create.before` trong `src/lib/auth.ts` sẽ: chặn hẳn nếu là tài khoản admin chưa xác minh; với user thường thì xóa hết session cũ, xóa account credential (mật khẩu cũ bị hủy — chỉ còn vào bằng Google), đặt `emailVerified=true`, xóa SĐT để ép chủ thật nhập lại. Đã xác minh trên source BetterAuth 1.7.29 là hook chạy trước khi BetterAuth tự đặt `emailVerified=true`, và có test tích hợp `tests/google-oauth-flow.test.ts` chứng minh 5 kịch bản (Google mới, Pre-hijacking, user đã verified, admin chưa verified, lỗi OAuth + chống spoofing).
+- **Đánh đổi cần biết:** user nào tự tạo tài khoản Email/pass trước rồi chuyển sang đăng nhập Google thì mật khẩu cũ sẽ bị hủy (chỉ còn vào bằng Google). Đây là đánh đổi bắt buộc khi app chưa gửi email xác minh.
+- Lỗi OAuth tập trung về trang `/auth/error` (map mã lỗi qua allowlist trong `src/lib/auth-errors.ts`, không render trực tiếp chuỗi `?error=` từ URL). Lỗi có thể thử lại ngay (ví dụ bấm Hủy trên màn hình Google) thì về `/login`.
+- Chưa kiểm hết bằng tài khoản Google thật: phần redirect sang Google đã kiểm là đúng, bước callback sau khi Google trả code về thì cần bấm thử bằng tài khoản thật.
 
 ## Chạy local
 
@@ -39,7 +49,7 @@ docker compose up -d --build
 docker compose exec app npx drizzle-kit migrate
 ```
 
-Chưa điền `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` thì app vẫn chạy bình thường bằng Email/mật khẩu, nút Google sẽ ẩn. Lấy OAuth client từ tài khoản Google công ty (Google Cloud Console → APIs & Services → Credentials), xem “Việc đang chờ Ryan” bên dưới.
+Chưa điền `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` thì app vẫn chạy bình thường bằng Email/mật khẩu, nút Google sẽ ẩn.
 
 Tài khoản admin dev (chỉ dùng khi phát triển):
 
@@ -54,7 +64,7 @@ ADMIN_DEV_EMAIL=admin@dev.local ADMIN_DEV_PASSWORD=<mat-khau-dai-it-nhat-12-ky-t
 | `npm run dev` | Chạy dev server |
 | `npm run build` / `npm start` | Build / chạy production |
 | `npm run typecheck` / `npm run lint` | Kiểm tra kiểu / lint |
-| `npm test` | Chạy test unit (Vitest) |
+| `npm test` | Chạy test unit + test tích hợp (Vitest) |
 | `npm run db:generate` / `db:migrate` / `db:push` | Sinh / chạy / đẩy migration Drizzle |
 | `npm run seed:admin` | Tạo admin dev (xem trên) |
 | `npm audit` | Quét lỗ hổng dependency trước khi giao |
@@ -72,14 +82,16 @@ src/
     api/projects/      CRUD dự án, graph (node/dây/chú thích), export JSON
     api/me/phone       Lưu SĐT lần đầu
     api/admin/users    Quản trị user (chỉ admin)
-    login/ register/ phone/ dashboard/ project/[id]/ admin/
+    login/ register/ dashboard/ onboarding/phone/ admin/ project/[id]/ auth/error/
   components/
     CanvasEditor.tsx   Trình soạn sơ đồ (toolbar, tự lưu, xuất PNG/PDF/JSON)
     flow-parts.tsx     Node + dây tùy chỉnh (React Flow)
+    auth/google-signin-button.tsx   Nút Google dùng chung (login + register)
   db/ schema.ts        Bảng user/session/account/verification (BetterAuth)
                        + projects, nodes, edges, node_annotations, edge_annotations
   lib/
-    auth.ts            Cấu hình BetterAuth
+    auth.ts            Cấu hình BetterAuth + hook chống Pre-hijacking
+    auth-errors.ts     Allowlist mã lỗi OAuth cho trang /auth/error
     access.ts          Kiểm tra quyền (OWASP A01)
     phone.ts           Chuẩn hóa + kiểm tra SĐT Việt Nam
     edge-path.ts       Đường dây SVG cong / góc vuông / thẳng + xòe dây song song
@@ -87,6 +99,7 @@ src/
     node-types.ts      Thư viện 20 loại node
 drizzle/               Migration có số thứ tự
 tests/                 Test unit (phone, export JSON, edge-path, quyền truy cập)
+                       + test tích hợp Google OAuth (google-linking, google-oauth-flow)
 deploy/nginx/          Vhost mẫu mm.genos.top
 scripts/update.sh      Auto-update VPS từ GitHub
 .github/workflows/     CI: typecheck + lint + test + build
@@ -108,40 +121,45 @@ Mọi API đều kiểm tra đăng nhập + quyền sở hữu trước khi tr�
 
 Định dạng JSON xuất (`format: "cola-thinking-diagram"`, `version: 1`): `project`, `nodes[]` (id, type, typeLabel, label, position, annotation), `edges[]` (from/to kèm nodeId + nodeLabel + side, style, label, annotation), `stats`. Xem `src/lib/export-json.ts` và `tests/export-json.test.ts`.
 
-## SĐT lần đầu + OTP (đang chờ làm sau)
+## SĐT lần đầu + OTP (chưa có OTP thật)
 
-Sau khi đăng nhập lần đầu, user bắt buộc nhập SĐT mới dùng tiếp. Hiện tại chỉ nhập rồi cho qua tạm, **không gửi SMS**; SĐT lưu vào `user.phone`, `user.phoneVerified` luôn `false`. Chỗ cắm OTP sau này: `src/app/api/me/phone/route.ts` + cột `phoneVerified` + bảng `verification` của BetterAuth đã có sẵn.
+Sau khi đăng nhập lần đầu, user bắt buộc nhập SĐT mới dùng tiếp; guard kiểm tra SĐT chạy ở tầng server (layout dashboard), không chỉ dựa vào redirect sau đăng nhập. Hiện tại chỉ nhập rồi cho qua tạm, **không gửi SMS**; SĐT lưu vào `user.phone`, `user.phoneVerified` luôn `false`. Chỗ cắm OTP sau này: `src/app/api/me/phone/route.ts` + cột `phoneVerified` + bảng `verification` của BetterAuth đã có sẵn.
 
-## Deploy lên VPS + domain mm.genos.top (hướng A — đã chốt)
+## Deploy lên VPS + domain mm.genos.top (hướng A — đã chốt và đã chạy)
+
+- VPS gen-vps 34.87.113.70, code tại `/opt/cola-thinking`, file `.env` chỉ trên VPS (quyền 0600).
+- Container `cola-thinking-app-1` (127.0.0.1:3000) + `cola-thinking-postgres-1` (healthy), migration đủ 9 bảng (chạy dưới root trong container).
+- DNS: bản ghi A `mm.genos.top` → 34.87.113.70, Cloudflare proxy **TẮT** (DNS-only, theo mẫu vent/erp); HTTPS bằng certbot, `https://mm.genos.top` trả 200.
+- Nginx vhost proxy về 127.0.0.1:3000, forward `X-Forwarded-Proto: https` + `Host` (xem `deploy/nginx/mm.genos.top.conf`).
+- **Auto-update từ GitHub:** cron `*/5 * * * * /opt/cola-thinking/scripts/update.sh` — script tự `git fetch`, chỉ build lại khi main có commit mới hoặc cây làm việc trên VPS lệch so với HEAD (trường hợp code đưa lên bằng rsync); sau đó `docker compose up -d --build` + migrate. Log: `/home/genesis_corp_os/cola-thinking-update.log`.
+
+Deploy lần đầu (tham khảo — VPS hiện đã chạy):
 
 ```bash
-# Trên VPS (đã có Docker + nginx + file .env):
 git clone https://github.com/colamacbook-ryan/Cola-Thinking.git /opt/cola-thinking
 cd /opt/cola-thinking
 cp .env.example .env   # điền giá trị thật, KHÔNG commit
 docker compose up -d --build
-docker compose exec app npx drizzle-kit migrate
-# Nginx: vhost copy đúng mẫu vent.genos.top (proxy về 127.0.0.1:3000)
+docker compose exec -u root app npx drizzle-kit migrate
+# Nginx: copy vhost mẫu rồi chạy certbot
 sudo cp deploy/nginx/mm.genos.top.conf /etc/nginx/sites-available/mm.genos.top
 sudo ln -s /etc/nginx/sites-available/mm.genos.top /etc/nginx/sites-enabled/
 sudo certbot --nginx -d mm.genos.top
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-Auto-update từ GitHub: `bash scripts/update.sh` (git pull + docker compose up -d --build + migrate), gắn cron nếu cần.
-
-**Lưu ý DNS:** certbot chỉ cấp được chứng chỉ khi bản ghi A của mm.genos.top đã trỏ về VPS 34.87.113.70. Hiện domain vẫn trỏ qua Cloudflare proxy (trả 530) — cần người có quyền Cloudflare sửa bản ghi A rồi mới chạy certbot. Trước lúc đó, app vẫn chạy được qua `http://<IP-VPS>:3000` nội bộ và kiểm bằng `curl -H "Host: mm.genos.top" http://127.0.0.1:3000` trên VPS.
-
 ## Quyết định đã chốt
 
 - Phương án A — làm từ đầu sạch theo app mindmap v3 (không clone repo sẵn).
-- Auth: BetterAuth (Google + Email/pass). Đăng nhập Google dùng tài khoản công ty có sẵn.
+- Auth: BetterAuth (Google + Email/pass). Đăng nhập Google dùng tài khoản công ty có sẵn (project Gen-Studio).
 - SĐT: chỉ nhập rồi cho qua tạm, không check SMS lúc này, nhưng bắt buộc nhập mới cho dùng tiếp.
+- Domain hướng A: bản ghi A proxy về VPS + vhost nginx + certbot, theo mẫu vent.
 - Repo public — cấm sao chép thương mại (PolyForm Noncommercial 1.0.0); không secret/key nào trong repo.
-- Nhạc/clip: chỉ dùng Lyria 3 Clip, short clip 30s (không liên quan repo này — ghi để khỏi lẫn).
 
-## Việc đang chờ Ryan
+## Chưa làm / đang chờ
 
-1. **Hướng sửa domain mm.genos.top — ĐÃ CHỐT HƯỚNG A (Ryan 04/12, bấm nút A qua Telegram):** bản ghi A proxy về VPS 34.87.113.70 + vhost nginx + certbot, theo mẫu vent.genos.top đang chạy tốt. KHÔNG làm hướng B (Cloudflare Tunnel). Vhost mẫu đã có trong `deploy/nginx/` (copy đúng mẫu vent: proxy về 127.0.0.1:3000, certbot quản TLS). Còn cần: ai có quyền Cloudflare sửa bản ghi A của mm.genos.top trỏ về 34.87.113.70 (hiện domain đang trỏ qua Cloudflare proxy về IP Cloudflare, trả 530) — xem mục Deploy bên dưới.
-2. **Google OAuth thật:** Ryan sẽ đưa Google OAuth Client ID/Secret của tài khoản Google công ty sau — CHƯA CÓ lúc này. Code đã để sẵn chỗ cắm qua biến môi trường `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`; chưa điền thì app chạy bình thường bằng Email/mật khẩu, nút Google ẩn.
-3. **Deploy lên VPS:** đang triển khai theo hướng A (thư mục `/opt/cola-thinking`, Postgres bằng Docker, script auto-update từ GitHub). Xem mục Deploy lên VPS + domain mm.genos.top bên dưới.
+1. **Xác thực SMS OTP thật cho SĐT** — đang để sẵn chỗ cắm, chưa chọn nhà cung cấp.
+2. **Tài khoản admin thật** — chưa có tài khoản admin nào được chỉ định; tài khoản admin đầu tiên cần đăng ký rồi nâng quyền trực tiếp trong DB (hoặc `seed:admin` khi dev).
+3. **Luồng Google bằng tài khoản thật** — mới kiểm tới bước redirect sang Google; cần bấm thử toàn bộ luồng bằng tài khoản Google công ty.
+4. **Mindmap trên thiết bị thật** — kéo-thả liên tục, pan, chụm 2 ngón và tải file xuất xuống chưa kiểm được bằng cử chỉ thật (mới kiểm qua sự kiện pointer/chạm); cần Ryan duyệt bằng mắt.
+5. **Cloudflare proxy** — đang TẮT theo mẫu vent; muốn bật lại thì nói Nam bật được ngay.

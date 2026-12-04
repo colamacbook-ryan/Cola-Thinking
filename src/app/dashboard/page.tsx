@@ -12,7 +12,7 @@ import SignOutButton from "./SignOutButton";
 export default async function DashboardPage() {
   const user = await getSessionUser();
   if (!user) redirect("/login");
-  if (!user.phone) redirect("/phone");
+  if (!user.phone) redirect("/onboarding/phone");
 
   const rows =
     user.role === "admin"

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import GoogleSignInButton from "@/components/auth/google-signin-button";
 import AuthErrorBanner from "../AuthErrorBanner";
 
 export default function RegisterForm({ googleEnabled }: { googleEnabled: boolean }) {
@@ -44,15 +45,13 @@ export default function RegisterForm({ googleEnabled }: { googleEnabled: boolean
       </p>
 
       {googleEnabled && (
-        <button
-          type="button"
-          onClick={() =>
-            authClient.signIn.social({ provider: "google", callbackURL: "/dashboard" })
-          }
-          className="mt-6 w-full rounded-lg border border-zinc-300 bg-white py-2.5 font-medium hover:bg-zinc-100"
-        >
-          Đăng ký bằng Google
-        </button>
+        <div className="mt-6">
+          <GoogleSignInButton label="Đăng ký bằng Google" />
+          <p className="mt-2 text-center text-xs text-zinc-500">
+            Bằng việc tiếp tục, bạn đồng ý với Điều khoản sử dụng và Chính
+            sách bảo mật của Cola-Thinking.
+          </p>
+        </div>
       )}
 
       <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-3">

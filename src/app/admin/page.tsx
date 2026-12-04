@@ -11,7 +11,7 @@ import AdminUserList from "./AdminUserList";
 export default async function AdminPage() {
   const user = await getSessionUser();
   if (!user) redirect("/login");
-  if (!user.phone) redirect("/phone");
+  if (!user.phone) redirect("/onboarding/phone");
   if (user.role !== "admin") redirect("/dashboard");
 
   const rows = await db
