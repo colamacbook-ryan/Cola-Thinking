@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import RegisterForm from "./RegisterForm";
 
 // Đọc GOOGLE_CLIENT_ID/SECRET lúc chạy (runtime) — không prerender tĩnh
@@ -8,5 +9,10 @@ export default function RegisterPage() {
   const googleEnabled = Boolean(
     process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET,
   );
-  return <RegisterForm googleEnabled={googleEnabled} />;
+  // Suspense: RegisterForm đọc ?error= qua useSearchParams (banner lỗi Google).
+  return (
+    <Suspense>
+      <RegisterForm googleEnabled={googleEnabled} />
+    </Suspense>
+  );
 }

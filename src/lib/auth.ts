@@ -40,6 +40,25 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
   },
+  account: {
+    accountLinking: {
+      enabled: true,
+      // Google là nhà cung cấp đáng tin: email đã được Google xác minh
+      // (claim email_verified), nên tài khoản Google trùng email với tài
+      // khoản Email/pass có sẵn thì liên kết ngầm và đăng nhập luôn,
+      // thay vì trả về ?error=account_not_linked.
+      trustedProviders: ["google"],
+      // App chưa có luồng xác minh email nên tài khoản Email/pass luôn
+      // có emailVerified=false; giữ mặc định true thì liên kết ngầm bị
+      // chặn vĩnh viễn dù Google đã xác minh email. Tắt cờ này theo
+      // lệnh Ryan 04/12.
+      // RỦI RO (ghi rõ để Ryan biết): kẻ xấu có thể đăng ký trước bằng
+      // email của người khác, rồi nạn nhân đăng nhập Google sẽ rơi vào
+      // tài khoản kẻ xấu tạo. Khi nào có xác minh email thì bật lại
+      // true.
+      requireLocalEmailVerified: false,
+    },
+  },
   ...(googleClientId && googleClientSecret
     ? {
         socialProviders: {

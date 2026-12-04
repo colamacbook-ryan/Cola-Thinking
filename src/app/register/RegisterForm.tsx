@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import AuthErrorBanner from "../AuthErrorBanner";
 
 export default function RegisterForm({ googleEnabled }: { googleEnabled: boolean }) {
   const router = useRouter();
@@ -33,6 +34,7 @@ export default function RegisterForm({ googleEnabled }: { googleEnabled: boolean
 
   return (
     <div className="mx-auto mt-16 w-full max-w-sm px-4">
+      <AuthErrorBanner />
       <h1 className="text-2xl font-bold">Tạo tài khoản</h1>
       <p className="mt-1 text-sm text-zinc-600">
         Đã có tài khoản?{" "}

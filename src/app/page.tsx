@@ -1,8 +1,10 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/session";
+import AuthErrorBanner from "./AuthErrorBanner";
 
 export default async function HomePage() {
   const user = await getSessionUser();
@@ -10,6 +12,9 @@ export default async function HomePage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center px-4 py-16 text-center">
+      <Suspense>
+        <AuthErrorBanner />
+      </Suspense>
       <h1 className="text-4xl font-bold tracking-tight">Cola-Thinking</h1>
       <p className="mt-4 text-lg text-zinc-600">
         Vẽ ý tưởng dự án dạng mindmap / sơ đồ kéo thả kiểu n8n — node có icon
