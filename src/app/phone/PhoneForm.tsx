@@ -28,7 +28,7 @@ export default function PhoneForm() {
       setError("Không lưu được số điện thoại. Vui lòng thử lại.");
       return;
     }
-    router.push("/bang-dieu-khien");
+    router.push("/dashboard");
     router.refresh();
   }
 

@@ -25,7 +25,7 @@ export function canAccessProject(
   return user.id === ownerId;
 }
 
-/** true khi user được quản trị (trang /quan-tri, API /api/admin/*). */
+/** true khi user được quản trị (trang /admin, API /api/admin/*). */
 export function canAdminister(user: SessionUser | null): boolean {
   return isAdmin(user);
 }

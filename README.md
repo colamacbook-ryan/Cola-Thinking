@@ -72,7 +72,7 @@ src/
     api/projects/      CRUD dự án, graph (node/dây/chú thích), export JSON
     api/me/phone       Lưu SĐT lần đầu
     api/admin/users    Quản trị user (chỉ admin)
-    dang-nhap/ dang-ky/ nhap-sdt/ bang-dieu-khien/ du-an/[id]/ quan-tri/
+    login/ register/ phone/ dashboard/ project/[id]/ admin/
   components/
     CanvasEditor.tsx   Trình soạn sơ đồ (toolbar, tự lưu, xuất PNG/PDF/JSON)
     flow-parts.tsx     Node + dây tùy chỉnh (React Flow)

@@ -9,7 +9,7 @@ export default function SignOutButton() {
     <button
       onClick={async () => {
         await authClient.signOut();
-        router.push("/dang-nhap");
+        router.push("/login");
         router.refresh();
       }}
       className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-medium hover:bg-zinc-100"

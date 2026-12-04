@@ -11,8 +11,8 @@ import SignOutButton from "./SignOutButton";
 
 export default async function DashboardPage() {
   const user = await getSessionUser();
-  if (!user) redirect("/dang-nhap");
-  if (!user.phone) redirect("/nhap-sdt");
+  if (!user) redirect("/login");
+  if (!user.phone) redirect("/phone");
 
   const rows =
     user.role === "admin"
@@ -37,7 +37,7 @@ export default async function DashboardPage() {
         <div className="flex items-center gap-2">
           {user.role === "admin" && (
             <Link
-              href="/quan-tri"
+              href="/admin"
               className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-medium hover:bg-zinc-100"
             >
               Quản trị

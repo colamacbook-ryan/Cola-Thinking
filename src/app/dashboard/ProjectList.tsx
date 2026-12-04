@@ -91,7 +91,7 @@ export default function ProjectList({
         <ul className="mt-6 grid gap-3 sm:grid-cols-2">
           {projects.map((p) => (
             <li key={p.id} className="rounded-lg border bg-white p-4">
-              <Link href={`/du-an/${p.id}`} className="block">
+              <Link href={`/project/${p.id}`} className="block">
                 <span className="font-medium hover:underline">{p.name}</span>
                 <span className="mt-1 block text-xs text-zinc-500">
                   Cập nhật: {new Date(p.updatedAt).toLocaleString("vi-VN")}

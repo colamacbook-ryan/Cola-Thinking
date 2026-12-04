@@ -27,7 +27,7 @@ export default function RegisterForm({ googleEnabled }: { googleEnabled: boolean
       setError("Không tạo được tài khoản — email này có thể đã được dùng.");
       return;
     }
-    router.push("/bang-dieu-khien");
+    router.push("/dashboard");
     router.refresh();
   }
 
@@ -36,7 +36,7 @@ export default function RegisterForm({ googleEnabled }: { googleEnabled: boolean
       <h1 className="text-2xl font-bold">Tạo tài khoản</h1>
       <p className="mt-1 text-sm text-zinc-600">
         Đã có tài khoản?{" "}
-        <Link href="/dang-nhap" className="font-medium text-zinc-900 underline">
+        <Link href="/login" className="font-medium text-zinc-900 underline">
           Đăng nhập
         </Link>
       </p>
@@ -45,7 +45,7 @@ export default function RegisterForm({ googleEnabled }: { googleEnabled: boolean
         <button
           type="button"
           onClick={() =>
-            authClient.signIn.social({ provider: "google", callbackURL: "/bang-dieu-khien" })
+            authClient.signIn.social({ provider: "google", callbackURL: "/dashboard" })
           }
           className="mt-6 w-full rounded-lg border border-zinc-300 bg-white py-2.5 font-medium hover:bg-zinc-100"
         >

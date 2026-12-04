@@ -6,7 +6,7 @@ import { getSessionUser } from "@/lib/session";
 
 export default async function HomePage() {
   const user = await getSessionUser();
-  if (user) redirect("/bang-dieu-khien");
+  if (user) redirect("/dashboard");
 
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center px-4 py-16 text-center">
@@ -18,13 +18,13 @@ export default async function HomePage() {
       </p>
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <Link
-          href="/dang-nhap"
+          href="/login"
           className="rounded-lg bg-zinc-900 px-6 py-3 font-medium text-white hover:bg-zinc-700"
         >
           Đăng nhập
         </Link>
         <Link
-          href="/dang-ky"
+          href="/register"
           className="rounded-lg border border-zinc-300 bg-white px-6 py-3 font-medium hover:bg-zinc-100"
         >
           Tạo tài khoản miễn phí

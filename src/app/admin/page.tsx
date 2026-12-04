@@ -10,9 +10,9 @@ import AdminUserList from "./AdminUserList";
 
 export default async function AdminPage() {
   const user = await getSessionUser();
-  if (!user) redirect("/dang-nhap");
-  if (!user.phone) redirect("/nhap-sdt");
-  if (user.role !== "admin") redirect("/bang-dieu-khien");
+  if (!user) redirect("/login");
+  if (!user.phone) redirect("/phone");
+  if (user.role !== "admin") redirect("/dashboard");
 
   const rows = await db
     .select({
@@ -29,7 +29,7 @@ export default async function AdminPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
-      <Link href="/bang-dieu-khien" className="text-sm text-zinc-600 underline">
+      <Link href="/dashboard" className="text-sm text-zinc-600 underline">
         ← Về bảng điều khiển
       </Link>
       <h1 className="mt-3 text-2xl font-bold">Quản trị người dùng</h1>

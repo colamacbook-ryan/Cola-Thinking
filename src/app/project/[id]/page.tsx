@@ -21,14 +21,14 @@ export default async function ProjectPage({
   params: Promise<{ id: string }>;
 }) {
   const user = await getSessionUser();
-  if (!user) redirect("/dang-nhap");
-  if (!user.phone) redirect("/nhap-sdt");
+  if (!user) redirect("/login");
+  if (!user.phone) redirect("/phone");
 
   const id = (await params).id;
   const rows = await db.select().from(projects).where(eq(projects.id, id)).limit(1);
   const project = rows[0];
   if (!project) notFound();
-  if (!canAccessProject(user, project.ownerId)) redirect("/bang-dieu-khien");
+  if (!canAccessProject(user, project.ownerId)) redirect("/dashboard");
 
   const [nodeRows, edgeRows] = await Promise.all([
     db.select().from(nodes).where(eq(nodes.projectId, id)),

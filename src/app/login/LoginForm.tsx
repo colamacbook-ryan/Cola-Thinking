@@ -22,7 +22,7 @@ export default function LoginForm({ googleEnabled }: { googleEnabled: boolean })
       setError("Sai email hoặc mật khẩu. Vui lòng thử lại.");
       return;
     }
-    router.push("/bang-dieu-khien");
+    router.push("/dashboard");
     router.refresh();
   }
 
@@ -31,7 +31,7 @@ export default function LoginForm({ googleEnabled }: { googleEnabled: boolean })
       <h1 className="text-2xl font-bold">Đăng nhập</h1>
       <p className="mt-1 text-sm text-zinc-600">
         Chưa có tài khoản?{" "}
-        <Link href="/dang-ky" className="font-medium text-zinc-900 underline">
+        <Link href="/register" className="font-medium text-zinc-900 underline">
           Đăng ký
         </Link>
       </p>
@@ -40,7 +40,7 @@ export default function LoginForm({ googleEnabled }: { googleEnabled: boolean })
         <button
           type="button"
           onClick={() =>
-            authClient.signIn.social({ provider: "google", callbackURL: "/bang-dieu-khien" })
+            authClient.signIn.social({ provider: "google", callbackURL: "/dashboard" })
           }
           className="mt-6 w-full rounded-lg border border-zinc-300 bg-white py-2.5 font-medium hover:bg-zinc-100"
         >
