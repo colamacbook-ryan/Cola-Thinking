@@ -43,8 +43,15 @@ export default function LoginForm({ googleEnabled }: { googleEnabled: boolean })
         <div className="mt-6">
           <GoogleSignInButton label="Đăng nhập bằng Google" />
           <p className="mt-2 text-center text-xs text-zinc-500">
-            Bằng việc tiếp tục, bạn đồng ý với Điều khoản sử dụng và Chính
-            sách bảo mật của Cola-Thinking.
+            Bằng việc tiếp tục, bạn đồng ý với{" "}
+            <Link href="/terms" className="underline">
+              Điều khoản sử dụng
+            </Link>{" "}
+            và{" "}
+            <Link href="/privacy" className="underline">
+              Chính sách bảo mật
+            </Link>{" "}
+            của Cola-Thinking.
           </p>
         </div>
       )}
@@ -81,6 +88,11 @@ export default function LoginForm({ googleEnabled }: { googleEnabled: boolean })
           {busy ? "Đang đăng nhập…" : "Đăng nhập"}
         </button>
       </form>
+      <p className="mt-4 text-center text-sm">
+        <Link href="/forgot-password" className="text-zinc-600 underline">
+          Quên mật khẩu?
+        </Link>
+      </p>
     </div>
   );
 }

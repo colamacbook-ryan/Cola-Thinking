@@ -42,6 +42,20 @@ export default async function HomePage() {
           </li>
         ))}
       </ul>
+      <footer className="mt-12 text-sm text-zinc-500">
+        <Link href="/terms" className="underline">
+          Điều khoản sử dụng
+        </Link>
+        {" · "}
+        <Link href="/privacy" className="underline">
+          Chính sách bảo mật
+        </Link>
+        {" · "}
+        Liên hệ:{" "}
+        <a href="mailto:cola.mkt@gmail.com" className="underline">
+          cola.mkt@gmail.com
+        </a>
+      </footer>
     </main>
   );
 }

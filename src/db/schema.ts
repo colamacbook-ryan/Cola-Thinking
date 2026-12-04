@@ -16,6 +16,7 @@ import {
   boolean,
   doublePrecision,
   index,
+  integer,
   pgTable,
   text,
   timestamp,
@@ -96,6 +97,53 @@ export const verifications = pgTable("verification", {
   value: text("value").notNull(),
   expiresAt: timestamp("expires_at").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+/* ------------------------------------------------------------------ */
+/* Cola-Thinking: quên / đặt lại mật khẩu + chống brute-force (P0)    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Token đặt lại mật khẩu (nhóm P0, 04/12/2026).
+ *
+ * KHÔNG dùng flow forget-password có sẵn của BetterAuth: BetterAuth lưu
+ * token dạng plaintext trong cột identifier của bảng verification.
+ * Bảng này lưu CHỈ SHA-256(token) — token gốc chỉ xuất hiện 1 lần trong
+ * email/link gửi cho user, không bao giờ lưu lại hay ghi log.
+ * - 1 token dùng đúng 1 lần (usedAt), hết hạn sau 1 giờ (expiresAt).
+ * - Phát hành token mới thì hủy các token cũ chưa dùng của cùng user.
+ */
+export const passwordResetTokens = pgTable(
+  "password_reset_tokens",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tokenHash: text("token_hash").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at").notNull(),
+    usedAt: timestamp("used_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("password_reset_tokens_user_id_idx").on(t.userId),
+    uniqueIndex("password_reset_tokens_token_hash_idx").on(t.tokenHash),
+  ],
+);
+
+/**
+ * Đếm lần đăng nhập/đăng ký sai để chống brute-force (nhóm P0).
+ * 1 dòng = 1 khóa (vd "sign-in:1.2.3.4:user@mail.com"): attempts đếm
+ * trong cửa sổ windowStartedAt; đủ 5 lần sai thì lockedUntil = +15 phút.
+ * Đăng nhập đúng thì xóa dòng (reset đếm). Khóa tạm, luôn có hết hạn —
+ * không bao giờ khóa vĩnh viễn user thật.
+ */
+export const authRateLimits = pgTable("auth_rate_limits", {
+  key: text("key").primaryKey(),
+  attempts: integer("attempts").notNull().default(0),
+  windowStartedAt: timestamp("window_started_at").notNull().defaultNow(),
+  lockedUntil: timestamp("locked_until"),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 

@@ -48,8 +48,15 @@ export default function RegisterForm({ googleEnabled }: { googleEnabled: boolean
         <div className="mt-6">
           <GoogleSignInButton label="Đăng ký bằng Google" />
           <p className="mt-2 text-center text-xs text-zinc-500">
-            Bằng việc tiếp tục, bạn đồng ý với Điều khoản sử dụng và Chính
-            sách bảo mật của Cola-Thinking.
+            Bằng việc tiếp tục, bạn đồng ý với{" "}
+            <Link href="/terms" className="underline">
+              Điều khoản sử dụng
+            </Link>{" "}
+            và{" "}
+            <Link href="/privacy" className="underline">
+              Chính sách bảo mật
+            </Link>{" "}
+            của Cola-Thinking.
           </p>
         </div>
       )}
