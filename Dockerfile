@@ -19,6 +19,9 @@ COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/drizzle ./drizzle
 COPY --from=builder /app/drizzle.config.ts ./drizzle.config.ts
+# File trong image copy từ host có thể ở mode 660 (không đọc được bởi user
+# khác owner) — chown về app để user app đọc/chạy được (lỗi EACCES 04/12).
+RUN chown -R app:app /app
 USER app
 EXPOSE 3000
 CMD ["npm", "start"]
