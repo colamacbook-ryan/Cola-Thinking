@@ -157,13 +157,13 @@ export default async function HomePage() {
               Bắt đầu miễn phí. Gói Pro đang cập nhật — giá sẽ công bố sau.
             </p>
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
-              <article className={cx(cardCls, "p-6")}>
+              <article className={cx(cardCls, "flex flex-col p-6")}>
                 <h3 className="text-[15px] font-semibold">Free</h3>
                 <p className="mt-2">
                   <span className="text-3xl font-semibold tracking-tight">0đ</span>
                   <span className="ml-1 text-sm text-ink-2">/ mãi mãi</span>
                 </p>
-                <ul className="mt-5 space-y-2 text-sm text-ink-2">
+                <ul className="mt-5 grow space-y-2 text-sm text-ink-2">
                   <li>✓ Tạo dự án, vẽ không giới hạn node</li>
                   <li>✓ Đủ 20 loại node, 3 kiểu dây</li>
                   <li>✓ Chú thích từng node và dây</li>
@@ -174,18 +174,17 @@ export default async function HomePage() {
                   Dùng Free ngay
                 </Link>
               </article>
-              <article className={cx(cardCls, "border-accent/40 p-6")}>
+              <article className={cx(cardCls, "flex flex-col border-accent/40 p-6")}>
                 <div className="flex items-center gap-2">
                   <h3 className="text-[15px] font-semibold">Pro</h3>
                   <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent-ink">
                     Đang cập nhật
                   </span>
                 </div>
-                <p className="mt-2">
-                  <span className="text-3xl font-semibold tracking-tight">—</span>
-                  <span className="ml-1 text-sm text-ink-2">giá đang cập nhật</span>
+                <p className="mt-2 text-2xl font-semibold tracking-tight">
+                  Giá đang cập nhật
                 </p>
-                <ul className="mt-5 space-y-2 text-sm text-ink-2">
+                <ul className="mt-5 grow space-y-2 text-sm text-ink-2">
                   <li>✓ Mọi tính năng của Free</li>
                   <li>· Tính năng nâng cao — đang cập nhật</li>
                   <li>· Giới hạn và quyền dùng chung — đang cập nhật</li>
@@ -200,7 +199,7 @@ export default async function HomePage() {
 
         {/* FAQ */}
         <section id="faq" className="scroll-mt-20 border-t border-line bg-surface">
-          <div className="mx-auto max-w-3xl px-4 py-16">
+          <div className="mx-auto max-w-3xl px-4 pb-10 pt-16">
             <h2 className="text-2xl font-semibold tracking-tight">Câu hỏi thường gặp</h2>
             <div className="mt-8 space-y-4">
               {FAQS.map((f) => (
@@ -215,7 +214,7 @@ export default async function HomePage() {
 
         {/* CTA cuối */}
         <section className="border-t border-line">
-          <div className="mx-auto flex max-w-6xl flex-col items-center px-4 py-16 text-center">
+          <div className="mx-auto flex max-w-6xl flex-col items-center px-4 py-12 text-center">
             <h2 className="text-2xl font-semibold tracking-tight">
               Sơ đồ đầu tiên chỉ mất 1 phút.
             </h2>
@@ -232,7 +231,7 @@ export default async function HomePage() {
           <div>
             <Logo />
             <p className="mt-2 max-w-xs text-sm leading-relaxed text-ink-2">
-              Vẽ ý tưởng dự án dạng mindmap / sơ đồ kéo thả.
+              Vẽ ý tưởng thành sơ đồ kéo thả.
             </p>
           </div>
           <nav className="flex gap-12 text-sm">
