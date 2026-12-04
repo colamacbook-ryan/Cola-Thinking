@@ -159,7 +159,7 @@ Sau khi đăng nhập lần đầu, user bắt buộc nhập SĐT mới dùng ti
 - Container `cola-thinking-app-1` (127.0.0.1:3000) + `cola-thinking-postgres-1` (healthy), migration đủ 11 bảng (chạy dưới root trong container).
 - DNS: bản ghi A `mm.genos.top` → 34.87.113.70, Cloudflare proxy **TẮT** (DNS-only, theo mẫu vent/erp); HTTPS bằng certbot, `https://mm.genos.top` trả 200.
 - Nginx vhost proxy về 127.0.0.1:3000, forward `X-Forwarded-Proto: https` + `Host` (xem `deploy/nginx/mm.genos.top.conf`).
-- **Auto-update từ GitHub:** cron `*/5 * * * * /opt/cola-thinking/scripts/update.sh` — script tự `git fetch`, chỉ build lại khi main có commit mới hoặc cây làm việc trên VPS lệch so với HEAD (trường hợp code đưa lên bằng rsync); sau đó `docker compose up -d --build` + migrate. Log: `/home/genesis_corp_os/cola-thinking-update.log`.
+- **Auto-update từ GitHub:** cron `*/5 * * * * bash /opt/cola-thinking/scripts/update.sh` — gọi qua `bash` (không gọi trực tiếp) vì snapshot push qua GitHub API không giữ bit thực thi của file (update.sh trên GitHub ở mode 644). Script tự `git fetch`, chỉ build lại khi main có commit mới hoặc cây làm việc trên VPS lệch so với HEAD (trường hợp code đưa lên bằng rsync); sau đó `docker compose up -d --build` + migrate. Log: `/home/genesis_corp_os/cola-thinking-update.log`.
 
 Deploy lần đầu (tham khảo — VPS hiện đã chạy):
 
