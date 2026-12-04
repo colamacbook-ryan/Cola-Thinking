@@ -19,6 +19,13 @@ COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/drizzle ./drizzle
 COPY --from=builder /app/drizzle.config.ts ./drizzle.config.ts
+# next.config.ts PHẢI có trong image chạy thật: Next 16 đọc config lúc
+# chạy (không chỉ lúc build) — thiếu file này thì `next start` dùng config
+# mặc định (vd poweredByHeader lại thành true dù lúc build đã đặt false).
+# headers()/redirects() thì đã nhúng sẵn vào .next lúc build nên vẫn chạy
+# dù thiếu file — chỉ các giá trị đọc lúc chạy mới lộ (phát hiện 04/12:
+# X-Powered-By vẫn hiện live dù required-server-files.json ghi false).
+COPY --from=builder /app/next.config.ts ./next.config.ts
 # File trong image copy từ host có thể ở mode 660 (không đọc được bởi user
 # khác owner) — chown về app để user app đọc/chạy được (lỗi EACCES 04/12).
 RUN chown -R app:app /app

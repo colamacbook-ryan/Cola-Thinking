@@ -18,7 +18,7 @@ import { users } from "@/db/schema";
 import { issueResetToken } from "@/lib/password-reset";
 import { sendResetPasswordEmail } from "@/lib/mail";
 import {
-  buildRateLimitKey,
+  buildRateLimitKeys,
   checkRateLimit,
   getClientIp,
   PostgresRateLimitStore,
@@ -47,22 +47,24 @@ export async function POST(req: Request) {
   }
   const email = parsed.data.email;
 
-  // Chống spam yêu cầu đặt lại (5 lần / 15 phút / IP+email).
+  // Chống spam yêu cầu đặt lại (5 lần / 15 phút / IP và / email riêng).
   const store = new PostgresRateLimitStore();
   const ip = getClientIp(req.headers);
-  const key = buildRateLimitKey("forgot-password", ip, email);
+  const keyList = buildRateLimitKeys("forgot-password", ip, email);
   try {
-    const decision = await checkRateLimit(store, key);
-    if (!decision.allowed) {
-      return NextResponse.json(
-        { error: RATE_LIMIT_MESSAGE },
-        {
-          status: 429,
-          headers: { "Retry-After": String(decision.retryAfterSeconds) },
-        },
-      );
+    for (const key of keyList) {
+      const decision = await checkRateLimit(store, key);
+      if (!decision.allowed) {
+        return NextResponse.json(
+          { error: RATE_LIMIT_MESSAGE },
+          {
+            status: 429,
+            headers: { "Retry-After": String(decision.retryAfterSeconds) },
+          },
+        );
+      }
     }
-    await recordAuthFailure(store, key);
+    for (const key of keyList) await recordAuthFailure(store, key);
   } catch (error) {
     // Rate limit lỗi thì cho qua (fail-open) để không chặn user thật;
     // đăng nhập vẫn cần DB nên lỗi này hiếm khi xảy ra đơn lẻ.

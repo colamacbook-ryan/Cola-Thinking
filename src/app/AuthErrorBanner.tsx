@@ -20,7 +20,7 @@ export default function AuthErrorBanner() {
   return (
     <p
       role="alert"
-      className="mx-auto mb-4 w-full max-w-xl rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+      className="mb-4 w-full rounded-lg border border-danger/30 bg-danger-soft px-3 py-2.5 text-sm text-danger"
     >
       {getAuthErrorMessage(error)}
     </p>

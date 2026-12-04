@@ -1,16 +1,18 @@
 /**
  * Chống brute-force đăng nhập/đăng ký (nhóm P0, 04/12/2026).
  *
- * - Giới hạn: 5 lần thử sai / 15 phút cho mỗi (hành động + IP + email);
- *   đủ 5 lần thì khóa tạm 15 phút, trả 429 + thông báo tiếng Việt.
- * - Đăng nhập đúng thì xóa đếm (reset). Khóa tạm luôn có hết hạn —
- *   không bao giờ khóa vĩnh viễn user thật.
+ * - Giới hạn: 5 lần thử sai / 15 phút cho mỗi EMAIL và mỗi IP RIÊNG
+ *   (2 khóa độc lập); đủ 5 lần thì khóa tạm 15 phút, trả 429 + thông báo
+ *   tiếng Việt. Khóa theo 2 khóa để kẻ xấu không né được bằng cách xoay
+ *   IP (mỗi request 1 IP khác thì khóa IP đơn lẻ không bao giờ đủ 5 lần
+ *   — phát hiện live 04/12: egress proxy xoay 7 IP cho 7 request) hay
+ *   xoay email (khóa IP bắt được). Đăng nhập đúng thì xóa đếm cả 2 khóa.
  * - Lưu đếm trong Postgres (bảng auth_rate_limits) vì app đã có DB sẵn;
  *   KHÔNG dùng Redis vì VPS chưa có Redis. Logic thuần tách khỏi store
  *   (interface RateLimitStore) để test được bằng MemoryRateLimitStore
  *   mà không cần DB.
- * - IP lấy từ X-Forwarded-For (nginx đặt) — đầu tiên trong danh sách,
- *   fallback X-Real-IP. Sau reverse proxy của mình nên tin header này.
+ * - IP lấy từ X-Real-IP (nginx ghi đè bằng IP peer trực tiếp, không giả
+ *   mạo được); X-Forwarded-For chỉ là fallback vì client tự khai được.
  */
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -184,14 +186,35 @@ export function buildRateLimitKey(
     : `${action}:${ip}`;
 }
 
-/** IP client: X-Forwarded-For (nginx đặt) lấy IP đầu, fallback X-Real-IP. */
+/**
+ * Cả 2 khóa cần kiểm tra cho 1 lần thử: khóa theo IP và khóa theo email
+ * (riêng biệt, không gộp) — xoay IP thì khóa email bắt được, xoay email
+ * thì khóa IP bắt được. Không có email (vd sign-in social) thì chỉ khóa IP.
+ */
+export function buildRateLimitKeys(
+  action: "sign-in" | "sign-up" | "forgot-password",
+  ip: string,
+  email?: string | null,
+): string[] {
+  const keys = [`${action}:ip:${ip}`];
+  const normalizedEmail = (email ?? "").trim().toLowerCase();
+  if (normalizedEmail) keys.push(`${action}:email:${normalizedEmail}`);
+  return keys;
+}
+
+/**
+ * IP client: ƯU TIÊN X-Real-IP — nginx của mình ghi đè header này bằng
+ * IP peer trực tiếp nên client không giả mạo được qua X-Forwarded-For.
+ * Chỉ khi không có X-Real-IP mới lấy IP đầu trong X-Forwarded-For
+ * (IP này client tự khai được nên chỉ là fallback, không tin tuyệt đối).
+ */
 export function getClientIp(headers: Headers): string {
+  const realIp = headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
   const forwarded = headers.get("x-forwarded-for");
   if (forwarded) {
     const first = forwarded.split(",")[0].trim();
     if (first) return first;
   }
-  const realIp = headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
   return "unknown";
 }

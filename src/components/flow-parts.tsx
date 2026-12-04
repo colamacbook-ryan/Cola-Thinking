@@ -75,8 +75,8 @@ export function ColaNode({ id, data, selected }: NodeProps<ColaNode>) {
 
   return (
     <div
-      className={`relative w-[180px] rounded-xl border-2 bg-white px-3 py-2 shadow-sm ${
-        selected ? "border-zinc-900" : "border-zinc-200"
+      className={`relative w-[180px] rounded-xl border bg-white px-3 py-2 shadow-sm ${
+        selected ? "border-accent ring-1 ring-accent" : "border-line"
       }`}
       style={{ borderTopColor: def.color, borderTopWidth: 4 }}
     >
@@ -86,13 +86,13 @@ export function ColaNode({ id, data, selected }: NodeProps<ColaNode>) {
             type="target"
             position={position}
             id={`${side}-target`}
-            className="!h-3 !w-3 !border-2 !border-white !bg-zinc-500"
+            className="!h-3 !w-3 !border-2 !border-white !bg-ink-3"
           />
           <Handle
             type="source"
             position={position}
             id={`${side}-source`}
-            className="!h-3 !w-3 !border-2 !border-white !bg-zinc-900"
+            className="!h-3 !w-3 !border-2 !border-white !bg-accent"
           />
         </span>
       ))}
@@ -110,7 +110,7 @@ export function ColaNode({ id, data, selected }: NodeProps<ColaNode>) {
         className={`nodrag nopan absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full border text-[11px] font-bold ${
           hasAnnotation
             ? "border-amber-600 bg-amber-100 text-amber-800"
-            : "border-zinc-300 bg-amber-50 text-zinc-400"
+            : "border-line bg-amber-50 text-ink-3"
         }`}
       >
         i
@@ -136,7 +136,7 @@ export function ColaNode({ id, data, selected }: NodeProps<ColaNode>) {
                 setEditing(false);
               }
             }}
-            className="nodrag nopan min-w-0 flex-1 rounded border border-zinc-300 px-1 py-0.5 text-sm"
+            className="nodrag nopan min-w-0 flex-1 rounded border border-line px-1 py-0.5 text-sm"
           />
         ) : (
           <span
@@ -151,9 +151,9 @@ export function ColaNode({ id, data, selected }: NodeProps<ColaNode>) {
           </span>
         )}
       </div>
-      <div className="mt-1 text-[11px] text-zinc-500">{def.label}</div>
+      <div className="mt-1 text-[11px] text-ink-3">{def.label}</div>
       {data.showNote && data.annotation?.trim() ? (
-        <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-xs text-zinc-700">
+        <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-xs text-ink-2">
           {data.annotation}
         </div>
       ) : null}
@@ -205,13 +205,13 @@ export function ColaEdge({
           orient="auto"
           markerUnits="strokeWidth"
         >
-          <path d="M0,0 L0,6 L9,3 z" fill={selected ? "#09090b" : "#52525b"} />
+          <path d="M0,0 L0,6 L9,3 z" fill={selected ? "#6d5ef0" : "#52525b"} />
         </marker>
       </defs>
       <path
         d={path}
         fill="none"
-        stroke={selected ? "#09090b" : "#52525b"}
+        stroke={selected ? "#6d5ef0" : "#52525b"}
         strokeWidth={selected ? 2.5 : 2}
         markerEnd={`url(#${markerId})`}
       />
@@ -224,12 +224,12 @@ export function ColaEdge({
           }}
         >
           {d.label ? (
-            <span className="rounded bg-white px-1.5 py-0.5 text-[11px] text-zinc-700 shadow-sm ring-1 ring-zinc-200">
+            <span className="rounded bg-white px-1.5 py-0.5 text-[11px] text-ink-2 shadow-sm ring-1 ring-line">
               {d.label}
             </span>
           ) : null}
           {d.showNote && d.annotation?.trim() ? (
-            <span className="max-w-[220px] rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] text-zinc-700 shadow-sm">
+            <span className="max-w-[220px] rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] text-ink-2 shadow-sm">
               {d.annotation}
             </span>
           ) : null}
@@ -245,7 +245,7 @@ export function ColaEdge({
             className={`flex h-5 w-5 items-center justify-center rounded-full border text-[11px] font-bold ${
               hasAnnotation
                 ? "border-amber-600 bg-amber-100 text-amber-800"
-                : "border-zinc-300 bg-amber-50 text-zinc-400"
+                : "border-line bg-amber-50 text-ink-3"
             }`}
           >
             i

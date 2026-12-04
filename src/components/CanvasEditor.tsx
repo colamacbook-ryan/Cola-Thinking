@@ -17,6 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Background,
   Controls,
+  MiniMap,
   ReactFlow,
   ReactFlowProvider,
   addEdge,
@@ -31,6 +32,7 @@ import { toPng } from "html-to-image";
 import { jsPDF } from "jspdf";
 import Link from "next/link";
 import { EDGE_STYLES, NODE_TYPES, getNodeType, type EdgeStyle } from "@/lib/node-types";
+import { btnDanger, btnPrimary, btnSecondary, cx, inputCls, labelCls } from "@/components/ui";
 import { fanOffsetFor } from "@/lib/edge-path";
 import { buildDiagramExport } from "@/lib/export-json";
 import {
@@ -85,6 +87,7 @@ function Editor({
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<"saved" | "saving" | "error">("saved");
+  const [savedAt, setSavedAt] = useState<Date | null>(null);
   const [showAllNotes, setShowAllNotes] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
@@ -150,6 +153,7 @@ function Editor({
           }),
         });
         setSaveState(res.ok ? "saved" : "error");
+        if (res.ok) setSavedAt(new Date());
       } catch {
         setSaveState("error");
       }
@@ -368,74 +372,88 @@ function Editor({
       ? "Đang lưu…"
       : saveState === "error"
         ? "Lỗi lưu — kiểm tra mạng"
-        : "Đã lưu";
+        : savedAt
+          ? `Đã lưu • ${savedAt.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}`
+          : "Đã lưu";
 
   return (
-    <div className="flex h-dvh flex-col">
-      {/* Thanh công cụ */}
-      <header className="flex flex-wrap items-center gap-2 border-b bg-white px-3 py-2">
-        <Link href="/dashboard" className="text-sm font-medium text-zinc-600 hover:underline">
+    <div className="flex h-dvh flex-col bg-canvas">
+      {/* Thanh công cụ — gọn kiểu Figma/Miro: cao 48px, 1 viền mảnh. */}
+      <header className="flex h-12 shrink-0 flex-wrap items-center gap-2 border-b border-line bg-surface px-3">
+        <Link href="/dashboard" className="text-sm font-medium text-ink-2 hover:text-ink">
           ← Dự án
         </Link>
-        <span className="max-w-[40vw] truncate font-bold">{projectName}</span>
+        <span className="h-4 w-px bg-line" aria-hidden="true" />
+        <span className="max-w-[36vw] truncate text-[15px] font-semibold tracking-tight">{projectName}</span>
         <span
-          className={`rounded-full px-2 py-0.5 text-xs ${
-            saveState === "error" ? "bg-red-100 text-red-700" : "bg-zinc-100 text-zinc-600"
-          }`}
+          className={cx(
+            "rounded-full px-2 py-0.5 text-xs font-medium",
+            saveState === "error"
+              ? "bg-danger-soft text-danger"
+              : saveState === "saving"
+                ? "bg-accent-soft text-accent-ink"
+                : "bg-success-soft text-success",
+          )}
         >
+          {saveState === "saving" ? "● " : saveState === "error" ? "● " : "✓ "}
           {saveChip}
         </span>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-1.5">
           <div className="relative">
             <button
               onClick={() => setLibraryOpen((v) => !v)}
-              className="rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-700"
+              className={btnPrimary}
             >
-              + Thêm node
+              ＋ Thêm node
             </button>
             {libraryOpen && (
-              <div className="absolute right-0 z-20 mt-1 max-h-80 w-64 overflow-y-auto rounded-lg border bg-white p-1 shadow-lg">
-                {NODE_TYPES.map((t) => (
-                  <button
-                    key={t.key}
-                    onClick={() => addNode(t.key)}
-                    className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-zinc-100"
-                  >
-                    <span
-                      className="flex h-6 w-6 items-center justify-center rounded text-xs text-white"
-                      style={{ backgroundColor: t.color }}
+              <div className="absolute right-0 z-20 mt-1 max-h-80 w-[21rem] overflow-y-auto rounded-xl border border-line bg-surface p-1.5 shadow-[var(--shadow-overlay)]">
+                <p className="px-2 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">
+                  Thư viện node — 20 loại
+                </p>
+                <div className="grid grid-cols-2 gap-0.5">
+                  {NODE_TYPES.map((t) => (
+                    <button
+                      key={t.key}
+                      onClick={() => addNode(t.key)}
+                      className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] hover:bg-hover"
                     >
-                      {t.icon}
-                    </span>
-                    {t.label}
-                  </button>
-                ))}
+                      <span
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs text-white"
+                        style={{ backgroundColor: t.color }}
+                      >
+                        {t.icon}
+                      </span>
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
           </div>
           <button
             onClick={() => reactFlow.zoomIn()}
-            className="rounded-lg border px-2.5 py-1.5 text-sm hover:bg-zinc-100"
+            className={cx(btnSecondary, "px-2.5")}
             aria-label="Phóng to"
           >
-            +
+            ＋
           </button>
           <button
             onClick={() => reactFlow.zoomOut()}
-            className="rounded-lg border px-2.5 py-1.5 text-sm hover:bg-zinc-100"
+            className={cx(btnSecondary, "px-2.5")}
             aria-label="Thu nhỏ"
           >
             −
           </button>
           <button
             onClick={() => reactFlow.fitView({ padding: 0.2 })}
-            className="rounded-lg border px-2.5 py-1.5 text-sm hover:bg-zinc-100"
+            className={btnSecondary}
           >
             Vừa khung hình
           </button>
           <button
             onClick={() => toggleAllNotes(!showAllNotes)}
-            className="rounded-lg border px-2.5 py-1.5 text-sm hover:bg-zinc-100"
+            className={btnSecondary}
           >
             {showAllNotes ? "Ẩn hết chú thích" : "Mở hết chú thích"}
           </button>
@@ -443,19 +461,19 @@ function Editor({
             <button
               onClick={() => setExportOpen((v) => !v)}
               disabled={exportBusy}
-              className="rounded-lg border border-zinc-900 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:opacity-50"
+              className={btnSecondary}
             >
               {exportBusy ? "Đang xuất…" : "Xuất ▾"}
             </button>
             {exportOpen && (
-              <div className="absolute right-0 z-20 mt-1 w-48 rounded-lg border bg-white p-1 shadow-lg">
-                <button onClick={exportPng} className="block w-full rounded px-2 py-1.5 text-left text-sm hover:bg-zinc-100">
+              <div className="absolute right-0 z-20 mt-1 w-52 rounded-xl border border-line bg-surface p-1 shadow-[var(--shadow-overlay)]">
+                <button onClick={exportPng} className="block w-full rounded-lg px-2.5 py-1.5 text-left text-sm hover:bg-hover">
                   Ảnh PNG toàn bộ sơ đồ
                 </button>
-                <button onClick={exportPdf} className="block w-full rounded px-2 py-1.5 text-left text-sm hover:bg-zinc-100">
+                <button onClick={exportPdf} className="block w-full rounded-lg px-2.5 py-1.5 text-left text-sm hover:bg-hover">
                   PDF 1 trang
                 </button>
-                <button onClick={exportJson} className="block w-full rounded px-2 py-1.5 text-left text-sm hover:bg-zinc-100">
+                <button onClick={exportJson} className="block w-full rounded-lg px-2.5 py-1.5 text-left text-sm hover:bg-hover">
                   File JSON (AI đọc được)
                 </button>
               </div>
@@ -488,31 +506,34 @@ function Editor({
           >
             <Background />
             <Controls position="bottom-left" showInteractive={false} />
+            <MiniMap position="bottom-right" pannable zoomable />
           </ReactFlow>
-          <p className="pointer-events-none absolute bottom-2 left-1/2 hidden -translate-x-1/2 rounded bg-white/80 px-2 py-1 text-[11px] text-zinc-500 md:block">
+          <p className="pointer-events-none absolute bottom-2 left-1/2 hidden -translate-x-1/2 rounded-lg border border-line bg-surface/90 px-2 py-1 text-[11px] text-ink-2 md:block">
             Nhấp đúp lên canvas để thêm node · kéo từ cổng tròn để nối dây · nhấp đúp vào chữ trên node để sửa
           </p>
         </div>
 
         {/* Panel chỉnh sửa */}
-        <aside className="w-full shrink-0 overflow-y-auto border-t bg-white p-3 lg:w-80 lg:border-l lg:border-t-0">
+        <aside className="w-full shrink-0 overflow-y-auto border-t border-line bg-surface p-4 lg:w-80 lg:border-l lg:border-t-0">
           {!selectedNode && !selectedEdge && (
-            <div className="text-sm text-zinc-600">
-              <p className="font-medium text-zinc-900">Chưa chọn gì</p>
-              <p className="mt-1">
-                Bấm vào một node hoặc dây để chỉnh sửa. Thêm node bằng nút
-                “+ Thêm node” hoặc nhấp đúp lên canvas.
+            <div className="text-sm text-ink-2">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">
+                Chưa chọn gì
               </p>
-              <p className="mt-3 text-xs">
+              <p className="mt-2 leading-relaxed">
+                Bấm vào một node hoặc dây để chỉnh sửa. Thêm node bằng nút
+                “＋ Thêm node” hoặc nhấp đúp lên canvas.
+              </p>
+              <p className="mt-3 text-xs text-ink-3">
                 {nodes.length} node · {edges.length} dây
               </p>
             </div>
           )}
 
           {selectedNode && (
-            <div className="flex flex-col gap-3">
-              <h2 className="font-bold">Node đã chọn</h2>
-              <label className="flex flex-col gap-1 text-sm font-medium">
+            <div className="flex flex-col gap-4">
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">Node đã chọn</h2>
+              <label className={labelCls}>
                 Chữ trên node
                 <input
                   value={selectedNode.data.label}
@@ -523,10 +544,10 @@ function Editor({
                       ),
                     )
                   }
-                  className="rounded-lg border border-zinc-300 px-3 py-2 font-normal"
+                  className={inputCls}
                 />
               </label>
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className={labelCls}>
                 Loại node (đổi icon + màu)
                 <select
                   value={selectedNode.data.nodeType}
@@ -537,7 +558,7 @@ function Editor({
                       ),
                     )
                   }
-                  className="rounded-lg border border-zinc-300 px-3 py-2 font-normal"
+                  className={inputCls}
                 >
                   {NODE_TYPES.map((t) => (
                     <option key={t.key} value={t.key}>
@@ -546,7 +567,7 @@ function Editor({
                   ))}
                 </select>
               </label>
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className={labelCls}>
                 Chú thích của node
                 <textarea
                   rows={3}
@@ -561,12 +582,12 @@ function Editor({
                     )
                   }
                   placeholder="Ghi chú riêng cho node này…"
-                  className="rounded-lg border border-zinc-300 px-3 py-2 font-normal"
+                  className={inputCls}
                 />
               </label>
               <button
                 onClick={deleteSelected}
-                className="rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
+                className={btnDanger}
               >
                 Xóa node (kèm dây nối)
               </button>
@@ -574,13 +595,13 @@ function Editor({
           )}
 
           {selectedEdge && !selectedNode && (
-            <div className="flex flex-col gap-3">
-              <h2 className="font-bold">Dây đã chọn</h2>
-              <p className="text-sm text-zinc-600">
+            <div className="flex flex-col gap-4">
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">Dây đã chọn</h2>
+              <p className="text-sm text-ink-2">
                 {nodes.find((n) => n.id === selectedEdge.source)?.data.label ?? "?"} →{" "}
                 {nodes.find((n) => n.id === selectedEdge.target)?.data.label ?? "?"}
               </p>
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className={labelCls}>
                 Nhãn trên dây
                 <input
                   value={fullEdgeData(selectedEdge).label}
@@ -591,10 +612,10 @@ function Editor({
                       ),
                     )
                   }
-                  className="rounded-lg border border-zinc-300 px-3 py-2 font-normal"
+                  className={inputCls}
                 />
               </label>
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className={labelCls}>
                 Kiểu dây
                 <select
                   value={fullEdgeData(selectedEdge).edgeStyle}
@@ -607,7 +628,7 @@ function Editor({
                       ),
                     )
                   }
-                  className="rounded-lg border border-zinc-300 px-3 py-2 font-normal"
+                  className={inputCls}
                 >
                   {EDGE_STYLES.map((s) => (
                     <option key={s.key} value={s.key}>
@@ -618,11 +639,11 @@ function Editor({
               </label>
               <button
                 onClick={reverseSelectedEdge}
-                className="rounded-lg border px-3 py-2 text-sm font-medium hover:bg-zinc-100"
+                className={btnSecondary}
               >
                 ⇄ Đảo chiều dây
               </button>
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className={labelCls}>
                 Chú thích của dây
                 <textarea
                   rows={3}
@@ -637,12 +658,12 @@ function Editor({
                     )
                   }
                   placeholder="Ghi chú riêng cho dây này…"
-                  className="rounded-lg border border-zinc-300 px-3 py-2 font-normal"
+                  className={inputCls}
                 />
               </label>
               <button
                 onClick={deleteSelected}
-                className="rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
+                className={btnDanger}
               >
                 Xóa dây
               </button>

@@ -17,7 +17,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { toNextJsHandler } from "better-auth/next-js";
 import { auth } from "@/lib/auth";
 import {
-  buildRateLimitKey,
+  buildRateLimitKeys,
   checkRateLimit,
   getClientIp,
   PostgresRateLimitStore,
@@ -56,18 +56,20 @@ async function handlePost(req: NextRequest): Promise<Response> {
   } catch {
     // Body không phải JSON (vd form) — đếm theo IP, không chặn request.
   }
-  const key = buildRateLimitKey(action, getClientIp(req.headers), email);
+  const keyList = buildRateLimitKeys(action, getClientIp(req.headers), email);
 
   try {
-    const decision = await checkRateLimit(store, key);
-    if (!decision.allowed) {
-      return NextResponse.json(
-        { error: RATE_LIMIT_MESSAGE },
-        {
-          status: 429,
-          headers: { "Retry-After": String(decision.retryAfterSeconds) },
-        },
-      );
+    for (const key of keyList) {
+      const decision = await checkRateLimit(store, key);
+      if (!decision.allowed) {
+        return NextResponse.json(
+          { error: RATE_LIMIT_MESSAGE },
+          {
+            status: 429,
+            headers: { "Retry-After": String(decision.retryAfterSeconds) },
+          },
+        );
+      }
     }
   } catch (error) {
     console.error("[auth-rate-limit] kiem tra loi, cho qua:", error);
@@ -77,9 +79,9 @@ async function handlePost(req: NextRequest): Promise<Response> {
   const res = await handler.POST(req);
   try {
     if (res.status >= 400) {
-      await recordAuthFailure(store, key);
+      for (const key of keyList) await recordAuthFailure(store, key);
     } else if (res.status < 300) {
-      await recordAuthSuccess(store, key);
+      for (const key of keyList) await recordAuthSuccess(store, key);
     }
   } catch (error) {
     console.error("[auth-rate-limit] ghi dem loi:", error);

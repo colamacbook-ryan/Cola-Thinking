@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAuthErrorMessage } from "@/lib/auth-errors";
+import { AuthShell, ErrorBox, btnPrimary } from "@/components/ui";
 
 // Trang lỗi OAuth tập trung: mọi lỗi đăng nhập Google không có
 // errorCallbackURL riêng đều về đây (onAPIError.errorURL trong auth.ts).
@@ -23,17 +24,11 @@ export default async function AuthErrorPage({
   const message = getAuthErrorMessage(error);
 
   return (
-    <main className="mx-auto mt-16 w-full max-w-sm px-4 text-center">
-      <h1 className="text-2xl font-bold">Không đăng nhập được</h1>
-      <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-        {message}
-      </p>
-      <Link
-        href="/login"
-        className="mt-6 inline-block rounded-lg bg-zinc-900 px-6 py-2.5 font-medium text-white hover:bg-zinc-700"
-      >
+    <AuthShell title="Không đăng nhập được">
+      <ErrorBox>{message}</ErrorBox>
+      <Link href="/login" className={btnPrimary + " mt-5 w-full"}>
         Quay về đăng nhập
       </Link>
-    </main>
+    </AuthShell>
   );
 }

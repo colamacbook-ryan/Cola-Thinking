@@ -2,8 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { btnGhost, btnSecondary, cx } from "@/components/ui";
 
-export default function SignOutButton() {
+export default function SignOutButton({ compact }: { compact?: boolean }) {
   const router = useRouter();
   return (
     <button
@@ -12,7 +13,7 @@ export default function SignOutButton() {
         router.push("/login");
         router.refresh();
       }}
-      className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-medium hover:bg-zinc-100"
+      className={cx(compact ? cx(btnGhost, "px-2.5 py-1.5") : cx(btnSecondary, "w-full"))}
     >
       Đăng xuất
     </button>

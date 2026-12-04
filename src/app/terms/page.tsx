@@ -13,14 +13,15 @@ export const metadata = {
  */
 export default function TermsPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-3xl font-bold">Điều khoản sử dụng</h1>
-      <p className="mt-2 text-sm text-zinc-500">
+    <main className="mx-auto max-w-2xl px-4 py-10 sm:py-14">
+      <p className="mb-6 text-sm"><Link href="/" className="text-ink-2 hover:text-ink">← Cola-Thinking</Link></p>
+      <h1 className="text-3xl font-semibold tracking-tight">Điều khoản sử dụng</h1>
+      <p className="mt-2 text-sm text-ink-2">
         Cập nhật lần cuối: 04/12/2026. Dịch vụ do La Hồng Cơ vận hành, liên
         hệ:{" "}
         <a
           href="mailto:cola.mkt@gmail.com"
-          className="font-medium text-zinc-900 underline"
+          className="font-medium text-accent-ink underline underline-offset-2"
         >
           cola.mkt@gmail.com
         </a>
@@ -28,8 +29,8 @@ export default function TermsPage() {
       </p>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">1. Dịch vụ là gì</h2>
-        <p className="mt-2 text-sm leading-6 text-zinc-700">
+        <h2 className="text-xl font-semibold tracking-tight">1. Dịch vụ là gì</h2>
+        <p className="mt-2 text-[15px] leading-7 text-ink-2">
           Cola-Thinking là ứng dụng web vẽ ý tưởng dạng mindmap / sơ đồ kéo
           thả: bạn tạo dự án, thêm node, nối dây, ghi chú thích, rồi xuất
           thành ảnh PNG, PDF hoặc file JSON. Dịch vụ hiện được cung cấp miễn
@@ -39,8 +40,8 @@ export default function TermsPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">2. Tài khoản</h2>
-        <p className="mt-2 text-sm leading-6 text-zinc-700">
+        <h2 className="text-xl font-semibold tracking-tight">2. Tài khoản</h2>
+        <p className="mt-2 text-[15px] leading-7 text-ink-2">
           Bạn đăng ký bằng email + mật khẩu, hoặc đăng nhập bằng tài khoản
           Google. Bạn chịu trách nhiệm giữ mật khẩu của mình và mọi hoạt
           động xảy ra trên tài khoản đó. Sau khi đăng nhập lần đầu, bạn cần
@@ -55,8 +56,8 @@ export default function TermsPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">3. Nội dung của bạn</h2>
-        <p className="mt-2 text-sm leading-6 text-zinc-700">
+        <h2 className="text-xl font-semibold tracking-tight">3. Nội dung của bạn</h2>
+        <p className="mt-2 text-[15px] leading-7 text-ink-2">
           Mọi dự án, node, dây và chú thích bạn tạo đều thuộc về bạn. Chúng
           tôi chỉ lưu trữ và hiển thị nội dung đó để vận hành dịch vụ — không
           dùng nội dung của bạn để quảng cáo, không bán, không chia sẻ cho
@@ -66,8 +67,8 @@ export default function TermsPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">4. Sử dụng đúng mục đích</h2>
-        <p className="mt-2 text-sm leading-6 text-zinc-700">
+        <h2 className="text-xl font-semibold tracking-tight">4. Sử dụng đúng mục đích</h2>
+        <p className="mt-2 text-[15px] leading-7 text-ink-2">
           Bạn đồng ý không dùng dịch vụ để vi phạm pháp luật, xâm phạm quyền
           của người khác, phát tán mã độc, hoặc dò quét / tấn công hệ thống
           (bao gồm dò mật khẩu hàng loạt — hệ thống sẽ tạm khóa tài khoản
@@ -77,8 +78,8 @@ export default function TermsPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">5. Giới hạn trách nhiệm</h2>
-        <p className="mt-2 text-sm leading-6 text-zinc-700">
+        <h2 className="text-xl font-semibold tracking-tight">5. Giới hạn trách nhiệm</h2>
+        <p className="mt-2 text-[15px] leading-7 text-ink-2">
           Dịch vụ được cung cấp &ldquo;như hiện có&rdquo;. Chúng tôi cố gắng
           giữ dịch vụ ổn định và không mất dữ liệu, nhưng không cam kết dịch
           vụ không bao giờ gián đoạn. Bạn nên tự xuất file JSON/PNG/PDF để
@@ -89,8 +90,8 @@ export default function TermsPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">6. Giấy phép mã nguồn</h2>
-        <p className="mt-2 text-sm leading-6 text-zinc-700">
+        <h2 className="text-xl font-semibold tracking-tight">6. Giấy phép mã nguồn</h2>
+        <p className="mt-2 text-[15px] leading-7 text-ink-2">
           Mã nguồn Cola-Thinking được công bố theo giấy phép PolyForm
           Noncommercial 1.0.0 — chỉ dùng cho mục đích phi thương mại (học
           tập, nghiên cứu, cá nhân). Mọi hình thức sao chép, phân phối hay
@@ -99,8 +100,8 @@ export default function TermsPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">7. Thay đổi điều khoản</h2>
-        <p className="mt-2 text-sm leading-6 text-zinc-700">
+        <h2 className="text-xl font-semibold tracking-tight">7. Thay đổi điều khoản</h2>
+        <p className="mt-2 text-[15px] leading-7 text-ink-2">
           Khi điều khoản thay đổi, chúng tôi cập nhật ngày ở đầu trang này.
           Thay đổi lớn sẽ được thông báo qua email đăng ký. Tiếp tục dùng
           dịch vụ sau khi điều khoản mới có hiệu lực nghĩa là bạn đồng ý với
@@ -108,9 +109,9 @@ export default function TermsPage() {
         </p>
       </section>
 
-      <p className="mt-10 text-sm text-zinc-500">
+      <p className="mt-10 text-sm text-ink-2">
         Xem thêm:{" "}
-        <Link href="/privacy" className="font-medium text-zinc-900 underline">
+        <Link href="/privacy" className="font-medium text-accent-ink underline underline-offset-2">
           Chính sách bảo mật
         </Link>
       </p>

@@ -1,14 +1,97 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { getNodeType } from "@/lib/node-types";
+import {
+  EmptyState,
+  btnPrimary,
+  btnSecondary,
+  btnSm,
+  cardCls,
+  cx,
+  inputCls,
+} from "@/components/ui";
+
+export interface ProjectPreviewNode {
+  id: string;
+  type: string;
+  x: number;
+  y: number;
+}
+
+export interface ProjectPreview {
+  nodes: ProjectPreviewNode[];
+  edges: { source: string; target: string }[];
+}
 
 export interface ProjectRow {
   id: string;
   name: string;
   ownerId: string;
   updatedAt: string;
+  preview: ProjectPreview;
+}
+
+/**
+ * Thumbnail mini-mindmap vẽ từ dữ liệu graph thật: node là chấm màu theo
+ * loại, dây là đường nối. Tối đa 12 node để thumbnail gọn.
+ */
+function ProjectThumbnail({ preview }: { preview: ProjectPreview }) {
+  const W = 200;
+  const H = 112;
+  const PAD = 14;
+  const shown = preview.nodes.slice(0, 12);
+  const pos = useMemo(() => {
+    if (shown.length === 0) return new Map<string, { x: number; y: number }>();
+    const xs = shown.map((n) => n.x);
+    const ys = shown.map((n) => n.y);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+    const spanX = Math.max(maxX - minX, 1);
+    const spanY = Math.max(maxY - minY, 1);
+    return new Map(
+      shown.map((n) => [
+        n.id,
+        {
+          x: PAD + ((n.x - minX) / spanX) * (W - PAD * 2),
+          y: PAD + ((n.y - minY) / spanY) * (H - PAD * 2),
+        },
+      ]),
+    );
+  }, [shown]);
+
+  if (shown.length === 0) {
+    return (
+      <div className="flex h-28 items-center justify-center bg-dots text-xs text-ink-3">
+        Sơ đồ trống — mở ra để vẽ
+      </div>
+    );
+  }
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-28 w-full bg-canvas" aria-hidden="true">
+      {preview.edges.map((e, i) => {
+        const a = pos.get(e.source);
+        const b = pos.get(e.target);
+        if (!a || !b) return null;
+        return (
+          <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#d4d4d8" strokeWidth="1.5" />
+        );
+      })}
+      {shown.map((n) => {
+        const p = pos.get(n.id)!;
+        return (
+          <g key={n.id}>
+            <circle cx={p.x} cy={p.y} r="7" fill={getNodeType(n.type).color} />
+            <circle cx={p.x} cy={p.y} r="7" fill="none" stroke="#ffffff" strokeWidth="1.5" />
+          </g>
+        );
+      })}
+    </svg>
+  );
 }
 
 export default function ProjectList({
@@ -20,9 +103,14 @@ export default function ProjectList({
 }) {
   const router = useRouter();
   const [projects, setProjects] = useState(initialProjects);
+  const [query, setQuery] = useState("");
   const [newName, setNewName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  const filtered = projects.filter((p) =>
+    p.name.toLowerCase().includes(query.trim().toLowerCase()),
+  );
 
   async function createProject(e: React.FormEvent) {
     e.preventDefault();
@@ -40,7 +128,7 @@ export default function ProjectList({
       return;
     }
     const row = (await res.json()) as ProjectRow;
-    setProjects([row, ...projects]);
+    setProjects([{ ...row, preview: { nodes: [], edges: [] } }, ...projects]);
     setNewName("");
     router.refresh();
   }
@@ -66,48 +154,81 @@ export default function ProjectList({
 
   return (
     <div>
-      <form onSubmit={createProject} className="flex gap-2">
-        <input
-          value={newName}
-          onChange={(e) => setNewName(e.target.value)}
-          placeholder="Tên dự án mới…"
-          className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2"
-        />
-        <button
-          type="submit"
-          disabled={busy || !newName.trim()}
-          className="shrink-0 rounded-lg bg-zinc-900 px-4 py-2 font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
-        >
-          Tạo dự án
-        </button>
-      </form>
-      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      {/* Tìm kiếm + tạo mới */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="relative min-w-0 flex-1 sm:max-w-xs">
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true">
+            ⌕
+          </span>
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Tìm dự án…"
+            aria-label="Tìm dự án"
+            className={cx(inputCls, "pl-9")}
+          />
+        </div>
+        <form onSubmit={createProject} className="flex min-w-0 flex-1 gap-2 sm:justify-end">
+          <input
+            id="new-project-name"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder="Tên dự án mới…"
+            aria-label="Tên dự án mới"
+            className={cx(inputCls, "sm:max-w-64")}
+          />
+          <button type="submit" disabled={busy || !newName.trim()} className={btnPrimary}>
+            ＋ Dự án mới
+          </button>
+        </form>
+      </div>
+      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
 
       {projects.length === 0 ? (
-        <p className="mt-8 rounded-lg border bg-white p-6 text-center text-zinc-600">
-          Chưa có dự án nào — tạo dự án đầu tiên ở trên.
+        <div className="mt-6">
+          <EmptyState
+            icon="▦"
+            title="Chưa có dự án nào — tạo dự án đầu tiên của bạn."
+            action={
+              <button
+                type="button"
+                className={btnPrimary}
+                onClick={() => document.getElementById("new-project-name")?.focus()}
+              >
+                ＋ Tạo dự án mới
+              </button>
+            }
+          />
+        </div>
+      ) : filtered.length === 0 ? (
+        <p className={cx(cardCls, "mt-6 px-6 py-10 text-center text-sm text-ink-2")}>
+          Không tìm thấy dự án nào khớp “{query}”.
         </p>
       ) : (
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-          {projects.map((p) => (
-            <li key={p.id} className="rounded-lg border bg-white p-4">
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {filtered.map((p) => (
+            <li key={p.id} className={cx(cardCls, "overflow-hidden transition-colors duration-150 hover:border-line-strong")}>
               <Link href={`/project/${p.id}`} className="block">
-                <span className="font-medium hover:underline">{p.name}</span>
-                <span className="mt-1 block text-xs text-zinc-500">
-                  Cập nhật: {new Date(p.updatedAt).toLocaleString("vi-VN")}
+                <ProjectThumbnail preview={p.preview} />
+                <span className="block px-4 pt-3 font-medium hover:text-accent-ink">
+                  {p.name}
+                </span>
+                <span className="mt-1 block px-4 pb-3 text-xs text-ink-2">
+                  {p.preview.nodes.length} node · {p.preview.edges.length} dây ·{" "}
+                  {new Date(p.updatedAt).toLocaleDateString("vi-VN")}
                   {isAdmin && ` · chủ: ${p.ownerId.slice(0, 8)}…`}
                 </span>
               </Link>
-              <div className="mt-3 flex gap-2">
+              <div className="flex gap-2 border-t border-line px-4 py-2.5">
                 <button
                   onClick={() => renameProject(p.id, p.name)}
-                  className="rounded border border-zinc-300 px-2 py-1 text-xs hover:bg-zinc-100"
+                  className={cx(btnSecondary, btnSm)}
                 >
                   Đổi tên
                 </button>
                 <button
                   onClick={() => deleteProject(p.id, p.name)}
-                  className="rounded border border-red-200 px-2 py-1 text-xs text-red-600 hover:bg-red-50"
+                  className="rounded-lg border border-danger/30 px-2.5 py-1.5 text-xs font-medium text-danger transition-colors duration-150 hover:bg-danger-soft"
                 >
                   Xóa
                 </button>

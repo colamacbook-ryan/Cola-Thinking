@@ -14,13 +14,14 @@ export const metadata = {
  */
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-3xl font-bold">Chính sách bảo mật</h1>
-      <p className="mt-2 text-sm text-zinc-500">
+    <main className="mx-auto max-w-2xl px-4 py-10 sm:py-14">
+      <p className="mb-6 text-sm"><Link href="/" className="text-ink-2 hover:text-ink">← Cola-Thinking</Link></p>
+      <h1 className="text-3xl font-semibold tracking-tight">Chính sách bảo mật</h1>
+      <p className="mt-2 text-sm text-ink-2">
         Cập nhật lần cuối: 04/12/2026. Đơn vị vận hành: La Hồng Cơ, liên hệ:{" "}
         <a
           href="mailto:cola.mkt@gmail.com"
-          className="font-medium text-zinc-900 underline"
+          className="font-medium text-accent-ink underline underline-offset-2"
         >
           cola.mkt@gmail.com
         </a>
@@ -28,11 +29,11 @@ export default function PrivacyPage() {
       </p>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">1. Chúng tôi thu thập gì</h2>
-        <p className="mt-2 text-sm leading-6 text-zinc-700">
+        <h2 className="text-xl font-semibold tracking-tight">1. Chúng tôi thu thập gì</h2>
+        <p className="mt-2 text-[15px] leading-7 text-ink-2">
           Khi bạn đăng ký và dùng Cola-Thinking, chúng tôi thu thập:
         </p>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-zinc-700">
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px] leading-7 text-ink-2">
           <li>
             <strong>Tài khoản:</strong> tên hiển thị, địa chỉ email, số điện
             thoại (bạn nhập sau lần đăng nhập đầu tiên).
@@ -52,15 +53,15 @@ export default function PrivacyPage() {
             hiện đăng nhập bất thường.
           </li>
         </ul>
-        <p className="mt-2 text-sm leading-6 text-zinc-700">
+        <p className="mt-2 text-[15px] leading-7 text-ink-2">
           Chúng tôi không thu thập vị trí, danh bạ, hay dữ liệu ngoài những
           gì liệt kê ở trên. Chúng tôi không dùng quảng cáo theo dõi hành vi.
         </p>
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">2. Dữ liệu lưu ở đâu</h2>
-        <p className="mt-2 text-sm leading-6 text-zinc-700">
+        <h2 className="text-xl font-semibold tracking-tight">2. Dữ liệu lưu ở đâu</h2>
+        <p className="mt-2 text-[15px] leading-7 text-ink-2">
           Dữ liệu được lưu trong cơ sở dữ liệu Postgres trên máy chủ riêng
           của chúng tôi (VPS Google Cloud, khu vực Singapore). Toàn bộ kết
           nối tới dịch vụ đều qua HTTPS. Mật khẩu của bạn không được lưu
@@ -70,8 +71,8 @@ export default function PrivacyPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">3. Dữ liệu dùng làm gì</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-zinc-700">
+        <h2 className="text-xl font-semibold tracking-tight">3. Dữ liệu dùng làm gì</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px] leading-7 text-ink-2">
           <li>Vận hành tài khoản: đăng nhập, giữ phiên, đặt lại mật khẩu.</li>
           <li>
             Lưu và hiển thị các sơ đồ của bạn; xuất file theo yêu cầu của bạn.
@@ -82,7 +83,7 @@ export default function PrivacyPage() {
           </li>
           <li>Bảo vệ dịch vụ: phát hiện và chặn dò mật khẩu hàng loạt.</li>
         </ul>
-        <p className="mt-2 text-sm leading-6 text-zinc-700">
+        <p className="mt-2 text-[15px] leading-7 text-ink-2">
           Chúng tôi không bán dữ liệu của bạn, không chia sẻ dữ liệu cho bên
           thứ ba vì mục đích quảng cáo, và không dùng nội dung sơ đồ của bạn
           để huấn luyện mô hình AI.
@@ -90,8 +91,8 @@ export default function PrivacyPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">4. Cookie</h2>
-        <p className="mt-2 text-sm leading-6 text-zinc-700">
+        <h2 className="text-xl font-semibold tracking-tight">4. Cookie</h2>
+        <p className="mt-2 text-[15px] leading-7 text-ink-2">
           Dịch vụ dùng 1 cookie phiên (session) để giữ bạn đăng nhập — không
           có cookie quảng cáo hay cookie theo dõi bên thứ ba. Xóa cookie
           phiên thì bạn sẽ bị đăng xuất.
@@ -99,14 +100,14 @@ export default function PrivacyPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">5. Xóa tài khoản và dữ liệu</h2>
-        <p className="mt-2 text-sm leading-6 text-zinc-700">
+        <h2 className="text-xl font-semibold tracking-tight">5. Xóa tài khoản và dữ liệu</h2>
+        <p className="mt-2 text-[15px] leading-7 text-ink-2">
           Hiện ứng dụng chưa có nút tự xóa tài khoản trong giao diện. Để xóa
           tài khoản và toàn bộ dữ liệu của bạn (dự án, sơ đồ, số điện thoại),
           hãy gửi email tới{" "}
           <a
             href="mailto:cola.mkt@gmail.com"
-            className="font-medium text-zinc-900 underline"
+            className="font-medium text-accent-ink underline underline-offset-2"
           >
             cola.mkt@gmail.com
           </a>{" "}
@@ -118,8 +119,8 @@ export default function PrivacyPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">6. Quyền của bạn</h2>
-        <p className="mt-2 text-sm leading-6 text-zinc-700">
+        <h2 className="text-xl font-semibold tracking-tight">6. Quyền của bạn</h2>
+        <p className="mt-2 text-[15px] leading-7 text-ink-2">
           Bạn có quyền xem và sửa tên hiển thị, email, số điện thoại trong
           tài khoản của mình, yêu cầu bản sao dữ liệu, và yêu cầu xóa tài
           khoản như mục 5. Mọi yêu cầu gửi về cola.mkt@gmail.com sẽ được xử
@@ -128,16 +129,16 @@ export default function PrivacyPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">7. Thay đổi chính sách</h2>
-        <p className="mt-2 text-sm leading-6 text-zinc-700">
+        <h2 className="text-xl font-semibold tracking-tight">7. Thay đổi chính sách</h2>
+        <p className="mt-2 text-[15px] leading-7 text-ink-2">
           Khi chính sách thay đổi, chúng tôi cập nhật ngày ở đầu trang này.
           Thay đổi lớn sẽ được thông báo qua email đăng ký.
         </p>
       </section>
 
-      <p className="mt-10 text-sm text-zinc-500">
+      <p className="mt-10 text-sm text-ink-2">
         Xem thêm:{" "}
-        <Link href="/terms" className="font-medium text-zinc-900 underline">
+        <Link href="/terms" className="font-medium text-accent-ink underline underline-offset-2">
           Điều khoản sử dụng
         </Link>
       </p>

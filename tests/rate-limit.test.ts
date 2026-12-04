@@ -9,6 +9,7 @@ import {
   AUTH_RATE_LIMIT_MAX_ATTEMPTS,
   AUTH_RATE_LIMIT_WINDOW_MS,
   buildRateLimitKey,
+  buildRateLimitKeys,
   checkRateLimit,
   getClientIp,
   MemoryRateLimitStore,
@@ -109,12 +110,41 @@ describe("rate-limit", () => {
     expect(buildRateLimitKey("sign-in", "1.2.3.4")).toBe("sign-in:1.2.3.4");
   });
 
-  it("getClientIp lấy IP đầu trong X-Forwarded-For, fallback X-Real-IP", () => {
+  it("xoay IP vẫn bị khóa theo email (khóa email riêng, không gộp IP)", async () => {
+    const store = new MemoryRateLimitStore();
+    // Kẻ xấu xoay 5 IP khác nhau cho cùng 1 email — khóa email vẫn bắt được.
+    const emailKeys = ["1.1.1.1", "2.2.2.2", "3.3.3.3", "4.4.4.4", "5.5.5.5"].map(
+      (ip) => buildRateLimitKeys("sign-in", ip, "nan-nhan@vidu.test")[1],
+    );
+    expect(new Set(emailKeys).size).toBe(1);
+    const emailKey = emailKeys[0];
+    for (let i = 0; i < 5; i++) {
+      await recordAuthFailure(store, emailKey, at(i * 1000));
+    }
+    expect((await checkRateLimit(store, emailKey, at(5000))).allowed).toBe(false);
+  });
+
+  it("buildRateLimitKeys trả khóa IP + khóa email riêng", () => {
+    expect(buildRateLimitKeys("sign-in", "1.2.3.4", "  A@B.COM ")).toEqual([
+      "sign-in:ip:1.2.3.4",
+      "sign-in:email:a@b.com",
+    ]);
+    expect(buildRateLimitKeys("sign-in", "1.2.3.4")).toEqual([
+      "sign-in:ip:1.2.3.4",
+    ]);
+  });
+
+  it("getClientIp ưu tiên X-Real-IP (nginx ghi đè, không giả mạo được), fallback X-Forwarded-For", () => {
     const headers = new Headers({
       "x-forwarded-for": "203.0.113.9, 10.0.0.1",
-      "x-real-ip": "203.0.113.9",
+      "x-real-ip": "198.51.100.2",
     });
-    expect(getClientIp(headers)).toBe("203.0.113.9");
+    expect(getClientIp(headers)).toBe("198.51.100.2");
+    expect(
+      getClientIp(
+        new Headers({ "x-forwarded-for": "203.0.113.9, 10.0.0.1" }),
+      ),
+    ).toBe("203.0.113.9");
     expect(getClientIp(new Headers({ "x-real-ip": "198.51.100.2" }))).toBe(
       "198.51.100.2",
     );

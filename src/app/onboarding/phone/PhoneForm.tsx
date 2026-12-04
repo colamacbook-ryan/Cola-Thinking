@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { isValidVietnamesePhone, normalizePhone } from "@/lib/phone";
+import { AuthShell, ErrorBox, btnPrimary, inputCls, labelCls } from "@/components/ui";
 
 export default function PhoneForm() {
   const router = useRouter();
@@ -33,18 +34,16 @@ export default function PhoneForm() {
   }
 
   return (
-    <div className="mx-auto mt-16 w-full max-w-sm px-4">
-      <h1 className="text-2xl font-bold">Nhập số điện thoại</h1>
-      <p className="mt-2 text-sm text-zinc-600">
-        Trước khi dùng Cola-Thinking, bạn cần nhập số điện thoại. Số này chỉ
-        dùng để liên hệ khi cần —{" "}
-        <strong>
-          hiện chưa gửi mã xác thực SMS; bước xác thực OTP sẽ được bổ sung sau
-        </strong>
-        . Nhập xong là dùng được ngay.
-      </p>
-      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-3">
-        <label className="flex flex-col gap-1 text-sm font-medium">
+    <AuthShell
+      title="Nhập số điện thoại"
+      subtitle="Trước khi dùng Cola-Thinking, bạn cần nhập số điện thoại. Số này chỉ dùng để liên hệ khi cần."
+    >
+      <div className="mb-5 rounded-lg border border-warning/30 bg-warning-soft px-3 py-2.5 text-sm text-warning">
+        Hiện chưa gửi mã xác thực SMS; bước xác thực OTP sẽ được bổ sung sau.
+        Nhập xong là dùng được ngay.
+      </div>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <label className={labelCls}>
           Số điện thoại
           <input
             type="tel"
@@ -53,19 +52,15 @@ export default function PhoneForm() {
             placeholder="0909198823"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="rounded-lg border border-zinc-300 px-3 py-2 font-normal"
+            className={inputCls}
             autoComplete="tel"
           />
         </label>
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <button
-          type="submit"
-          disabled={busy}
-          className="mt-2 rounded-lg bg-zinc-900 py-2.5 font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
-        >
+        {error && <ErrorBox>{error}</ErrorBox>}
+        <button type="submit" disabled={busy} className={btnPrimary}>
           {busy ? "Đang lưu…" : "Lưu và tiếp tục"}
         </button>
       </form>
-    </div>
+    </AuthShell>
   );
 }
