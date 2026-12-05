@@ -158,6 +158,9 @@ export function inferEdgeKind(sourceType: string, targetType: string): EdgeKind 
   if (STOREISH.has(targetType) || STOREISH.has(sourceType)) return "memory";
   if (ASYNCISH.has(sourceType) || targetType === "queue") return "async";
   if (sourceType === "human" || targetType === "human") return "control";
+  // Kế hoạch: người/đội phụ trách việc; rủi ro/giả thuyết là quan hệ phụ thuộc.
+  if ((sourceType === "vai-tro" || sourceType === "doi-nhom") && targetType !== "vai-tro") return "control";
+  if (sourceType === "rui-ro" || targetType === "rui-ro") return "depends";
   return "flow";
 }
 

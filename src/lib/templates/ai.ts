@@ -1,113 +1,13 @@
 /**
- * Mẫu kiến trúc hạ tầng AI agent — điểm xuất phát để brainstorm, chèn vào
- * canvas hoặc tạo dự án mới từ mẫu. Id trong mẫu là id tạm (không phải
- * UUID); khi chèn/lưu sẽ được đổi thành UUID mới.
+ * Nhóm mẫu: Thiết kế AI agent — kiến trúc hạ tầng agent (bố cục đặt tay).
  */
-import type { Graph, GraphEdge, GraphNode } from "./graph";
-import type { EdgeKind, NodeStatus, PortSide } from "./node-types";
+import type { PortSide } from "../node-types";
+import { auto, child, DOWN, edge, fitGroups, group, node, UP, type ArchTemplate } from "./helpers";
 
-export interface ArchTemplate {
-  key: string;
-  name: string;
-  icon: string;
-  summary: string;
-  build: () => Graph;
-}
-
-/* Lưới: 1 cột = 280px, 1 hàng = 140px. */
-const COL = 280;
-const ROW = 140;
-
-type NodeOpts = Partial<
-  Pick<GraphNode, "description" | "tech" | "tags" | "annotation" | "parentId" | "color">
-> & { status?: NodeStatus };
-
-function node(
-  id: string,
-  type: string,
-  label: string,
-  col: number,
-  row: number,
-  opts: NodeOpts = {},
-): GraphNode {
-  return {
-    id,
-    type,
-    label,
-    positionX: col * COL,
-    positionY: row * ROW,
-    annotation: opts.annotation ?? null,
-    description: opts.description ?? "",
-    status: opts.status ?? "idea",
-    color: opts.color ?? null,
-    width: null,
-    height: null,
-    parentId: opts.parentId ?? null,
-    tags: opts.tags ?? [],
-    tech: opts.tech ?? "",
-  };
-}
-
-/** Khung (group). Node con dùng tọa độ lưới TƯƠNG ĐỐI với khung. */
-function group(
-  id: string,
-  label: string,
-  col: number,
-  row: number,
-  cols: number,
-  rows: number,
-  description = "",
-): GraphNode {
-  return {
-    ...node(id, "group", label, col, row, { description }),
-    width: cols * COL - 40,
-    height: rows * ROW,
-  };
-}
-
-/** Node con trong khung: lùi vào 30px, chừa 44px cho tiêu đề khung. */
-function child(
-  parentId: string,
-  id: string,
-  type: string,
-  label: string,
-  col: number,
-  row: number,
-  opts: NodeOpts = {},
-): GraphNode {
-  const n = node(id, type, label, col, row, { ...opts, parentId });
-  return { ...n, positionX: n.positionX + 30, positionY: n.positionY + 50 };
-}
-
-let edgeSeq = 0;
-function edge(
-  source: string,
-  target: string,
-  kind: EdgeKind = "flow",
-  label = "",
-  sides: [PortSide, PortSide] = ["right", "left"],
-): GraphEdge {
-  edgeSeq += 1;
-  return {
-    id: `t-e${edgeSeq}`,
-    sourceNodeId: source,
-    targetNodeId: target,
-    sourceSide: sides[0],
-    targetSide: sides[1],
-    edgeStyle: "bezier",
-    kind,
-    animated: kind === "async",
-    label,
-    annotation: null,
-  };
-}
-
-const DOWN: [PortSide, PortSide] = ["bottom", "top"];
-const UP: [PortSide, PortSide] = ["top", "bottom"];
-
-export const TEMPLATES: ArchTemplate[] = [
+const HAND_PLACED: ArchTemplate[] = [
   {
     key: "single-agent",
+    category: "ai",
     name: "Agent đơn + Tools + RAG",
     icon: "🤖",
     summary: "1 agent vòng lặp ReAct: guardrail đầu vào, LLM, tool/MCP, RAG, bộ nhớ, tracing.",
@@ -151,6 +51,7 @@ export const TEMPLATES: ArchTemplate[] = [
   },
   {
     key: "supervisor",
+    category: "ai",
     name: "Multi-agent Supervisor",
     icon: "🧭",
     summary: "Agent điều phối chia việc cho agent chuyên môn, bộ nhớ chung, người duyệt trước khi hành động.",
@@ -195,6 +96,7 @@ export const TEMPLATES: ArchTemplate[] = [
   },
   {
     key: "event-driven",
+    category: "ai",
     name: "Nền tảng agent hướng sự kiện",
     icon: "📨",
     summary: "API gateway + hàng đợi + worker agent chạy nền trên VPS/Docker, thông báo kết quả.",
@@ -238,6 +140,7 @@ export const TEMPLATES: ArchTemplate[] = [
   },
   {
     key: "mcp-gateway",
+    category: "ai",
     name: "MCP Gateway & kho tool",
     icon: "🔌",
     summary: "Nhiều agent dùng chung tool qua 1 cổng MCP có xác thực, allowlist, audit log, vault.",
@@ -281,6 +184,7 @@ export const TEMPLATES: ArchTemplate[] = [
   },
   {
     key: "rag-pipeline",
+    category: "ai",
     name: "Pipeline RAG",
     icon: "📚",
     summary: "Luồng nạp tài liệu (chunk → embed → vector DB) và luồng hỏi đáp có rerank + trích nguồn.",
@@ -320,6 +224,7 @@ export const TEMPLATES: ArchTemplate[] = [
   },
   {
     key: "llmops",
+    category: "ai",
     name: "Vòng LLMOps: Eval & Giám sát",
     icon: "🧪",
     summary: "Trace sản xuất → chấm điểm → sửa prompt → eval hồi quy → deploy lại.",
@@ -351,6 +256,7 @@ export const TEMPLATES: ArchTemplate[] = [
   },
   {
     key: "brainstorm",
+    category: "ai",
     name: "Bản đồ brainstorm hạ tầng agent",
     icon: "💡",
     summary: "Ý tưởng trung tâm + 8 nhánh câu hỏi cần trả lời trước khi vẽ kiến trúc chi tiết.",
@@ -398,6 +304,104 @@ export const TEMPLATES: ArchTemplate[] = [
   },
 ];
 
-export function getTemplate(key: string): ArchTemplate | undefined {
-  return TEMPLATES.find((t) => t.key === key);
-}
+const AUTO_PLACED: ArchTemplate[] = [
+  {
+    key: "voice-agent",
+    category: "ai",
+    name: "Voice agent (tổng đài / gọi điện)",
+    icon: "📞",
+    summary: "Agent nghe – nghĩ – nói thời gian thực: STT, LLM độ trễ thấp, TTS, ngắt lời, chuyển máy cho người.",
+    build: () =>
+      auto({
+        groups: [["rt", "Đường thời gian thực (< 1 giây)", { d: "Mỗi chặng phải đo độ trễ." }]],
+        nodes: [
+          ["caller", "user", "Người gọi", { t: "Điện thoại / app" }],
+          ["tel", "http-api", "Tổng đài SIP / WebRTC", { t: "Twilio / Stringee" }],
+          ["stt", "ai", "Nhận dạng giọng nói (STT)", { in: "rt", t: "Whisper / Deepgram" }],
+          ["guard", "guardrail", "Xác minh + chủ đề cấm", { in: "rt" }],
+          ["agent", "agent", "Agent hội thoại", { in: "rt", t: "Claude Haiku 5.5", d: "Câu trả lời ngắn, nói được thành lời." }],
+          ["tts", "ai", "Tổng hợp giọng (TTS)", { in: "rt", t: "ElevenLabs / FPT.AI" }],
+          ["vad", "tool", "Phát hiện ngắt lời (VAD)"],
+          ["crm", "tool", "Tra cứu CRM / đơn hàng"],
+          ["book", "tool", "Đặt lịch hẹn"],
+          ["secret", "secret", "Secrets", { t: ".env (0600)" }],
+          ["human", "human", "Chuyển máy cho nhân viên"],
+          ["rec", "luu-tru", "Ghi âm + transcript"],
+          ["obs", "observability", "Giám sát độ trễ từng chặng"],
+        ],
+        edges: [
+          ["caller", "tel", "flow", "cuộc gọi"],
+          ["tel", "stt", "flow", "âm thanh"],
+          ["stt", "guard"],
+          ["guard", "agent"],
+          ["agent", "tts", "flow", "câu trả lời"],
+          ["tel", "vad", "flow"],
+          ["vad", "agent", "control", "ngắt lời"],
+          ["agent", "crm", "tool-call"],
+          ["agent", "book", "tool-call"],
+          ["crm", "secret", "depends"],
+          ["book", "secret", "depends"],
+          ["agent", "human", "control", "bế tắc / khách yêu cầu"],
+          ["tts", "rec", "async"],
+          ["agent", "obs", "async", "trace"],
+        ],
+      }),
+  },
+  {
+    key: "deep-research",
+    category: "ai",
+    name: "Agent nghiên cứu chuyên sâu",
+    icon: "🔎",
+    summary: "Agent trưởng lập dàn ý, chia câu hỏi cho agent tìm kiếm song song, kiểm chứng trích dẫn rồi viết báo cáo.",
+    build: () =>
+      auto({
+        groups: [["sub", "Agent tìm kiếm song song", { d: "Mỗi agent 1 câu hỏi con, context riêng." }]],
+        nodes: [
+          ["user", "user", "Người hỏi"],
+          ["lead", "orchestrator", "Agent trưởng", { t: "Claude Opus 5.5", d: "Chia câu hỏi, gom kết quả, quyết định khi nào đủ." }],
+          ["plan", "planner", "Lập dàn ý nghiên cứu", { t: "Claude Opus 5.5" }],
+          ["s1", "agent", "Tìm trên web", { in: "sub", t: "Claude Sonnet 5.5" }],
+          ["s2", "agent", "Đọc tài liệu nội bộ", { in: "sub", t: "Claude Sonnet 5.5" }],
+          ["s3", "agent", "Phân tích số liệu", { in: "sub", t: "Claude Sonnet 5.5" }],
+          ["search", "http-api", "API tìm kiếm web", { t: "Brave / Exa" }],
+          ["guard", "guardrail", "Lọc nội dung web", { d: "Chống prompt injection từ trang lạ." }],
+          ["rag", "rag", "Kho tài liệu nội bộ", { t: "Hybrid search" }],
+          ["sandbox", "sandbox", "Chạy Python", { t: "Code execution" }],
+          ["mem", "memory", "Ghi chú trung gian"],
+          ["cite", "agent", "Kiểm chứng trích dẫn", { t: "Claude Haiku 5.5" }],
+          ["report", "tep", "Báo cáo cuối"],
+          ["router", "model-router", "Model gateway", { t: "LiteLLM" }],
+          ["secret", "secret", "Secrets"],
+          ["eval", "eval", "Bộ câu hỏi chuẩn"],
+          ["obs", "observability", "Tracing"],
+        ],
+        edges: [
+          ["user", "lead", "flow", "câu hỏi"],
+          ["lead", "plan", "control"],
+          ["plan", "s1", "control", "câu hỏi con"],
+          ["plan", "s2", "control"],
+          ["plan", "s3", "control"],
+          ["s1", "search", "tool-call"],
+          ["search", "guard"],
+          ["guard", "mem", "flow", "nội dung đã lọc"],
+          ["search", "secret", "depends"],
+          ["s2", "rag", "memory"],
+          ["s3", "sandbox", "tool-call"],
+          ["s1", "mem", "memory"],
+          ["s2", "mem", "memory"],
+          ["s3", "mem", "memory"],
+          ["mem", "cite", "flow"],
+          ["cite", "report", "flow"],
+          ["lead", "router", "depends"],
+          ["router", "obs", "async", "trace"],
+          ["eval", "lead", "async", "điểm chất lượng"],
+        ],
+      }),
+  },
+];
+
+/** Mẫu đặt tay: tự nới vùng cho vừa node con (thẻ có mô tả cao hơn lưới). */
+export const AI_TEMPLATES: ArchTemplate[] = [
+  ...HAND_PLACED.map((t) => ({ ...t, build: () => fitGroups(t.build()) })),
+  ...AUTO_PLACED,
+];

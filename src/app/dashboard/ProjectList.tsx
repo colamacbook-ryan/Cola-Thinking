@@ -210,7 +210,7 @@ export default function ProjectList({
       {error && <p className="mt-2 text-sm text-danger">{error}</p>}
       {showTemplates && (
         <TemplateGallery
-          title="Tạo dự án từ mẫu kiến trúc AI agent"
+          title="Tạo dự án từ mẫu"
           actionLabel="Tạo dự án"
           busyKey={templateBusy}
           onPick={createFromTemplate}
@@ -224,11 +224,11 @@ export default function ProjectList({
         <div className="mt-6">
           <EmptyState
             icon="▦"
-            title="Chưa có dự án nào — bắt đầu từ một mẫu kiến trúc AI agent hoặc tạo dự án trống."
+            title="Chưa có dự án nào — bắt đầu từ một mẫu (AI agent, kinh doanh, sự kiện, giáo dục, phim…) hoặc tạo dự án trống."
             action={
               <div className="flex flex-wrap justify-center gap-2">
                 <button type="button" className={btnPrimary} onClick={() => setShowTemplates(true)}>
-                  🧩 Chọn mẫu kiến trúc
+                  🧩 Chọn mẫu
                 </button>
                 <button
                   type="button"

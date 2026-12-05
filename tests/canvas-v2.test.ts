@@ -24,7 +24,11 @@ import {
 import { layoutGraph } from "../src/lib/auto-layout";
 import { lintGraph } from "../src/lib/arch-lint";
 import { graphToAiPrompt, graphToMarkdown, graphToMermaid } from "../src/lib/export-text";
-import { TEMPLATES } from "../src/lib/templates";
+import { estimateSize, getTemplate, TEMPLATE_CATEGORIES, TEMPLATES } from "../src/lib/templates";
+import { layoutNested } from "../src/lib/nested-layout";
+import { absolutePosition } from "../src/lib/graph";
+import { isNoteType } from "../src/lib/node-types";
+import { isAiGraph } from "../src/lib/export-text";
 import { NODE_TYPES, searchNodeTypes } from "../src/lib/node-types";
 import { flowToGraph, graphToFlow } from "../src/lib/flow-convert";
 
@@ -293,6 +297,100 @@ describe("templates", () => {
     }
     // Mẫu là "bài mẫu": không được tự sinh lỗi nặng ở bộ kiểm tra kiến trúc.
     expect(lintGraph(g).filter((i) => i.severity === "error")).toEqual([]);
+  });
+
+  it.each(TEMPLATES.map((t) => [t.key, t] as const))("mẫu %s gọn gàng: không chồng, không tràn vùng, không mồ côi", (_key, t) => {
+    const g = t.build();
+    const byId = new Map(g.nodes.map((x) => [x.id, x]));
+    const box = (n: GraphNode) => {
+      const p = absolutePosition(n, byId);
+      const s = estimateSize(n);
+      return { l: p.x, t: p.y, r: p.x + s.width, b: p.y + s.height };
+    };
+    // Node cùng cấp (cùng vùng cha) không đè lên nhau.
+    for (let i = 0; i < g.nodes.length; i += 1) {
+      for (let j = i + 1; j < g.nodes.length; j += 1) {
+        const a = g.nodes[i];
+        const b = g.nodes[j];
+        if ((a.parentId ?? null) !== (b.parentId ?? null)) continue;
+        const A = box(a);
+        const B = box(b);
+        const overlap = A.l < B.r - 1 && B.l < A.r - 1 && A.t < B.b - 1 && B.t < A.b - 1;
+        expect(overlap, `${a.label} đè ${b.label}`).toBe(false);
+      }
+    }
+    // Node con nằm gọn trong vùng.
+    for (const n of g.nodes) {
+      if (!n.parentId) continue;
+      const P = box(byId.get(n.parentId)!);
+      const C = box(n);
+      expect(C.l >= P.l && C.r <= P.r && C.t >= P.t && C.b <= P.b, `${n.label} tràn khỏi vùng`).toBe(true);
+    }
+    // Không có thành phần mồ côi (trừ ghi chú / vùng).
+    expect(lintGraph(g).find((i) => i.id === "orphan")).toBeUndefined();
+    // Dây nối đúng node có thật.
+    for (const e of g.edges) {
+      expect(byId.has(e.sourceNodeId) && byId.has(e.targetNodeId)).toBe(true);
+    }
+  });
+
+  it("khóa mẫu không trùng, nhóm nào cũng có ≥ 3 mẫu", () => {
+    expect(new Set(TEMPLATES.map((t) => t.key)).size).toBe(TEMPLATES.length);
+    for (const c of TEMPLATE_CATEGORIES) {
+      expect(TEMPLATES.filter((t) => t.category === c.key).length, c.label).toBeGreaterThanOrEqual(3);
+    }
+    expect(TEMPLATES.every((t) => TEMPLATE_CATEGORIES.some((c) => c.key === t.category))).toBe(true);
+    // Khóa cũ vẫn dùng được (API tạo dự án từ mẫu).
+    for (const k of ["single-agent", "supervisor", "event-driven", "mcp-gateway", "rag-pipeline", "llmops", "brainstorm"]) {
+      expect(getTemplate(k)?.category).toBe("ai");
+    }
+  });
+
+  it("prompt review đổi theo loại sơ đồ", () => {
+    expect(isAiGraph(getTemplate("supervisor")!.build())).toBe(true);
+    expect(isAiGraph(getTemplate("event-plan")!.build())).toBe(false);
+    expect(graphToAiPrompt("Sự kiện", getTemplate("event-plan")!.build())).toContain("cố vấn chiến lược");
+  });
+});
+
+describe("layoutNested", () => {
+  it("xếp trong vùng trước, vùng ôm vừa node con, cấp ngoài không chồng", () => {
+    const nodes = [
+      { id: "g", type: "group" },
+      { id: "a", parentId: "g" },
+      { id: "b", parentId: "g" },
+      { id: "x" },
+    ];
+    const size = (n: { type?: string }) => (n.type === "group" ? { width: 0, height: 0 } : { width: 220, height: 80 });
+    const { positions, groupSizes } = layoutNested(nodes, [{ source: "a", target: "b" }, { source: "b", target: "x" }], size, {
+      direction: "LR",
+    });
+    const g = groupSizes.get("g")!;
+    const a = positions.get("a")!;
+    const b = positions.get("b")!;
+    expect(a.x).toBeGreaterThanOrEqual(30);
+    expect(a.y).toBeGreaterThanOrEqual(56);
+    expect(b.x).toBeGreaterThan(a.x + 220);
+    expect(g.width).toBeGreaterThanOrEqual(b.x + 220 + 30);
+    // x (cấp ngoài) nằm sau vùng g vì b → x.
+    expect(positions.get("x")!.x).toBeGreaterThanOrEqual(positions.get("g")!.x + g.width);
+  });
+});
+
+describe("lint kế hoạch", () => {
+  it("mục tiêu thiếu KPI và rủi ro thiếu phương án được nhắc", () => {
+    const g: Graph = {
+      nodes: [n("goal", "muc-tieu", "Mục tiêu"), n("risk", "rui-ro", "Rủi ro"), n("task", "cong-viec", "Việc")],
+      edges: [
+        { id: "e1", sourceNodeId: "goal", targetNodeId: "task", sourceSide: "right", targetSide: "left", edgeStyle: "bezier", kind: "flow", animated: false, label: "", annotation: null },
+        { id: "e2", sourceNodeId: "task", targetNodeId: "risk", sourceSide: "right", targetSide: "left", edgeStyle: "bezier", kind: "depends", animated: false, label: "", annotation: null },
+      ],
+    };
+    const ids = lintGraph(g).map((i) => i.id);
+    expect(ids).toContain("goal-no-kpi");
+    // Rủi ro nối với Công việc → coi là đã có phương án.
+    expect(ids).not.toContain("risk-no-plan");
+    expect(isNoteType("ghi-chu")).toBe(true);
   });
 });
 

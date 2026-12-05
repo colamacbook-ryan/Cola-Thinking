@@ -5,6 +5,7 @@
  */
 import type { Graph, GraphNode } from "./graph";
 import {
+  AI_CATEGORIES,
   NODE_CATEGORIES,
   getEdgeKind,
   getNodeStatus,
@@ -133,16 +134,35 @@ export function graphToMermaid(graph: Graph, direction: "LR" | "TB" = "LR"): str
 }
 
 /** Prompt hoàn chỉnh để dán cho AI (Claude…) nhờ review / phát triển tiếp. */
+/** Sơ đồ có thành phần AI agent không — để chọn lời nhắc review phù hợp. */
+export function isAiGraph(graph: Graph): boolean {
+  return graph.nodes.some((n) => AI_CATEGORIES.has(getNodeType(n.type).category));
+}
+
 export function graphToAiPrompt(projectName: string, graph: Graph): string {
+  const intro = isAiGraph(graph)
+    ? [
+        "Bạn là kiến trúc sư hạ tầng AI agent giàu kinh nghiệm.",
+        `Dưới đây là bản phác thảo kiến trúc "${projectName}" tôi vẽ trên Cola-Thinking (dạng Markdown, kèm sơ đồ Mermaid).`,
+        "",
+        "Hãy:",
+        "1. Tóm tắt kiến trúc trong 3–5 câu (luồng chính, agent nào làm gì).",
+        "2. Chỉ ra điểm yếu: điểm lỗi đơn lẻ, thiếu guardrail/human-in-the-loop, thiếu giám sát/eval, rủi ro chi phí token, rủi ro bảo mật (prompt injection, lộ secret, quyền tool quá rộng).",
+        "3. Đề xuất cải tiến cụ thể, xếp theo mức ưu tiên, kèm công nghệ gợi ý.",
+        "4. Liệt kê câu hỏi mở tôi cần trả lời trước khi xây.",
+      ]
+    : [
+        "Bạn là cố vấn chiến lược và lập kế hoạch giàu kinh nghiệm.",
+        `Dưới đây là sơ đồ "${projectName}" tôi phác thảo trên Cola-Thinking (dạng Markdown, kèm sơ đồ Mermaid).`,
+        "",
+        "Hãy:",
+        "1. Tóm tắt nội dung trong 3–5 câu (mục tiêu, luồng chính, ai làm gì).",
+        "2. Chỉ ra lỗ hổng: bước còn thiếu, mục tiêu chưa đo được, rủi ro chưa có phương án, nguồn lực/ngân sách/thời gian chưa rõ, điểm nghẽn.",
+        "3. Đề xuất bổ sung cụ thể, xếp theo mức ưu tiên.",
+        "4. Liệt kê câu hỏi mở tôi cần trả lời trước khi triển khai.",
+      ];
   return [
-    "Bạn là kiến trúc sư hạ tầng AI agent giàu kinh nghiệm.",
-    `Dưới đây là bản phác thảo kiến trúc "${projectName}" tôi vẽ trên Cola-Thinking (dạng Markdown, kèm sơ đồ Mermaid).`,
-    "",
-    "Hãy:",
-    "1. Tóm tắt kiến trúc trong 3–5 câu (luồng chính, agent nào làm gì).",
-    "2. Chỉ ra điểm yếu: điểm lỗi đơn lẻ, thiếu guardrail/human-in-the-loop, thiếu giám sát/eval, rủi ro chi phí token, rủi ro bảo mật (prompt injection, lộ secret, quyền tool quá rộng).",
-    "3. Đề xuất cải tiến cụ thể, xếp theo mức ưu tiên, kèm công nghệ gợi ý.",
-    "4. Liệt kê câu hỏi mở tôi cần trả lời trước khi xây.",
+    ...intro,
     "",
     "---",
     "",

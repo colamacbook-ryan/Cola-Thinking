@@ -48,8 +48,9 @@ import { fanOffsetFor } from "@/lib/edge-path";
 import { buildDiagramExport, parseDiagramImport } from "@/lib/export-json";
 import { graphToAiPrompt, graphToMarkdown, graphToMermaid } from "@/lib/export-text";
 import { lintGraph } from "@/lib/arch-lint";
-import { layoutGraph, type LayoutDirection } from "@/lib/auto-layout";
-import { TEMPLATES, type ArchTemplate } from "@/lib/templates";
+import { type LayoutDirection } from "@/lib/auto-layout";
+import { layoutNested } from "@/lib/nested-layout";
+import { getTemplateCategory, TEMPLATE_CATEGORIES, TEMPLATES, type ArchTemplate } from "@/lib/templates";
 import { sortParentsFirst, type Graph, type GraphNode } from "@/lib/graph";
 import {
   CARD_H,
@@ -57,7 +58,6 @@ import {
   childPosition,
   extractSubgraph,
   fitGroupsToChildren,
-  GROUP_PAD,
   graphBounds,
   incomingSource,
   inferEdgeKind,
@@ -808,64 +808,10 @@ function Editor({
     (direction: LayoutDirection) => {
       const all = rf.getNodes();
       if (all.length < 2) return;
-      const parentOf = new Map(all.map((n) => [n.id, n.parentId]));
-      /** Tổ tiên của `id` nằm ngay trong vùng `scope` (null = cấp cao nhất). */
-      const ancestorIn = (id: string, scope: string | null): string | null => {
-        let cur = id;
-        for (let i = 0; i < 50; i += 1) {
-          const p = parentOf.get(cur) ?? null;
-          if (p === scope) return cur;
-          if (!p) return null;
-          cur = p;
-        }
-        return null;
-      };
-      const depthOf = (id: string) => {
-        let d = 0;
-        for (let p = parentOf.get(id); p && d < 50; p = parentOf.get(p)) d += 1;
-        return d;
-      };
-      const allEdges = rf.getEdges();
-      const opts = { direction, rankGap: direction === "LR" ? 110 : 90, nodeGap: 36 };
-      const sizes = new Map(all.map((n) => [n.id, sizeOf(n.id)]));
-      const positions = new Map<string, { x: number; y: number }>();
-      const layoutScope = (scope: string | null) => {
-        const members = all.filter((n) => (n.parentId ?? null) === scope);
-        if (members.length === 0) return null;
-        const edgesIn = allEdges
-          .map((e) => ({ source: ancestorIn(e.source, scope), target: ancestorIn(e.target, scope) }))
-          .filter((e): e is { source: string; target: string } => !!e.source && !!e.target && e.source !== e.target);
-        const pos = layoutGraph(
-          members.map((n) => ({ id: n.id, ...sizes.get(n.id)! })),
-          edgesIn,
-          opts,
-        );
-        let maxR = 0;
-        let maxB = 0;
-        for (const m of members) {
-          const p = pos.get(m.id)!;
-          const s = sizes.get(m.id)!;
-          maxR = Math.max(maxR, p.x + s.width);
-          maxB = Math.max(maxB, p.y + s.height);
-        }
-        return { pos, maxR, maxB };
-      };
-      // Bên trong từng vùng trước (vùng sâu nhất trước), rồi vùng ôm vừa khít.
-      const groups = all.filter((n) => n.type === "group").sort((a, b) => depthOf(b.id) - depthOf(a.id));
-      const groupSize = new Map<string, { width: number; height: number }>();
-      for (const g of groups) {
-        const r = layoutScope(g.id);
-        if (!r) continue;
-        for (const [id, p] of r.pos) positions.set(id, { x: p.x + GROUP_PAD.side, y: p.y + GROUP_PAD.top });
-        const size = {
-          width: Math.max(200, r.maxR + GROUP_PAD.side * 2),
-          height: Math.max(140, r.maxB + GROUP_PAD.top + GROUP_PAD.bottom),
-        };
-        groupSize.set(g.id, size);
-        sizes.set(g.id, size);
-      }
-      const topLevel = layoutScope(null);
-      if (topLevel) for (const [id, p] of topLevel.pos) positions.set(id, p);
+      // Bên trong từng vùng trước (vùng sâu nhất trước), vùng ôm vừa khít, rồi cấp ngoài.
+      const { positions, groupSizes: groupSize } = layoutNested(all, rf.getEdges(), (n) => sizeOf(n.id), {
+        direction,
+      });
       takeSnapshot();
       setNodes((ns) =>
         ns.map((n) => {
@@ -876,7 +822,8 @@ function Editor({
         }),
       );
       setMenu(null);
-      requestAnimationFrame(() => rf.fitView({ padding: 0.15, duration: 400 }));
+      // Đợi React Flow vẽ vị trí mới rồi mới thu vừa màn hình.
+      window.setTimeout(() => void rf.fitView({ padding: 0.15, duration: 400 }), 60);
     },
     [rf, setNodes, sizeOf, takeSnapshot],
   );
@@ -1171,7 +1118,7 @@ function Editor({
       }));
     }
     const cmds: PaletteItem[] = [
-      { id: "c-templates", group: "Lệnh", icon: "🧩", label: "Mở thư viện mẫu kiến trúc", run: () => setShowTemplates(true) },
+      { id: "c-templates", group: "Lệnh", icon: "🧩", label: "Mở thư viện mẫu", hint: `${TEMPLATES.length} mẫu · ${TEMPLATE_CATEGORIES.length} nhóm`, run: () => setShowTemplates(true) },
       { id: "c-layout-lr", group: "Lệnh", icon: "→", label: "Tự sắp xếp: từ trái sang phải", run: () => autoLayout("LR") },
       { id: "c-layout-tb", group: "Lệnh", icon: "↓", label: "Tự sắp xếp: từ trên xuống", run: () => autoLayout("TB") },
       { id: "c-fit", group: "Lệnh", icon: "⤢", label: "Vừa khung hình", run: () => rf.fitView({ padding: 0.15, duration: 300 }) },
@@ -1202,10 +1149,10 @@ function Editor({
     }));
     const tpl: PaletteItem[] = TEMPLATES.map((t) => ({
       id: `tpl-${t.key}`,
-      group: "Chèn mẫu kiến trúc",
+      group: "Chèn mẫu",
       icon: t.icon,
       label: t.name,
-      hint: t.summary,
+      hint: `${getTemplateCategory(t.category).label} · ${t.summary}`,
       run: () => insertTemplate(t),
     }));
     const goto: PaletteItem[] = nodes.map((n) => ({
@@ -1516,16 +1463,16 @@ function Editor({
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
                 <div className="pointer-events-auto max-w-md rounded-2xl border border-line bg-surface/95 p-6 text-center shadow-[var(--shadow-overlay)]">
                   <p className="text-2xl" aria-hidden="true">🧠</p>
-                  <h2 className="mt-2 text-base font-semibold">Bắt đầu phác thảo kiến trúc agent</h2>
+                  <h2 className="mt-2 text-base font-semibold">Bắt đầu phác thảo</h2>
                   <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
-                    Chọn một mẫu có sẵn, hoặc nhấp đúp vào canvas để ghi ý tưởng đầu tiên rồi bấm <Kbd>Tab</Kbd> để rẽ nhánh.
+                    Chọn 1 trong {TEMPLATES.length} mẫu (AI agent, kinh doanh, sự kiện, giáo dục, phim…), hoặc nhấp đúp vào canvas để ghi ý tưởng đầu tiên rồi bấm <Kbd>Tab</Kbd> để rẽ nhánh.
                   </p>
                   <div className="mt-4 flex flex-wrap justify-center gap-2">
                     <button onClick={() => setShowTemplates(true)} className={btnPrimary}>
-                      🧩 Chọn mẫu kiến trúc
+                      🧩 Chọn mẫu
                     </button>
-                    <button onClick={() => insertTemplate(TEMPLATES.find((t) => t.key === "brainstorm")!)} className={btnSecondary}>
-                      💡 Bản đồ brainstorm
+                    <button onClick={() => insertTemplate(TEMPLATES.find((t) => t.key === "mindmap")!)} className={btnSecondary}>
+                      💡 Brainstorm tự do
                     </button>
                   </div>
                 </div>

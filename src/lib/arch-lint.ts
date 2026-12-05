@@ -184,7 +184,35 @@ export function lintGraph(graph: Graph): LintIssue[] {
     });
   }
 
-  /* 12. Node chưa đặt tên */
+  /* 12. Kế hoạch: mục tiêu chưa có thước đo */
+  const goals = byType(new Set(["muc-tieu"]));
+  const unmeasured = goals.filter((g) => !neighborTypes(g.id).has("kpi"));
+  if (unmeasured.length > 0) {
+    issues.push({
+      id: "goal-no-kpi",
+      severity: "info",
+      title: "Mục tiêu chưa có chỉ số đo",
+      detail: `${unmeasured.map(name).join(", ")} — làm sao biết đã đạt? Nối tới node Chỉ số / KPI (con số + hạn chót).`,
+      nodeIds: unmeasured.map((n) => n.id),
+    });
+  }
+
+  /* 13. Kế hoạch: rủi ro chưa có phương án */
+  const RESPONSE_TYPES = ["giai-phap", "cong-viec", "quyet-dinh", "vai-tro", "guardrail", "human"];
+  const unhandled = byType(new Set(["rui-ro"])).filter(
+    (r) => !RESPONSE_TYPES.some((t) => neighborTypes(r.id).has(t)),
+  );
+  if (unhandled.length > 0) {
+    issues.push({
+      id: "risk-no-plan",
+      severity: "info",
+      title: "Rủi ro chưa có phương án xử lý",
+      detail: `${unhandled.map(name).join(", ")} — nối tới Giải pháp / Công việc, hoặc người chịu trách nhiệm.`,
+      nodeIds: unhandled.map((n) => n.id),
+    });
+  }
+
+  /* 14. Node chưa đặt tên */
   const unnamed = nodes.filter((n) => !isGroupType(n.type) && !n.label.trim());
   if (unnamed.length > 0) {
     issues.push({
