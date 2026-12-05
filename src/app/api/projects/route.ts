@@ -4,9 +4,13 @@ import { z } from "zod";
 import { db } from "@/db";
 import { projects } from "@/db/schema";
 import { getSessionUser } from "@/lib/session";
+import { replaceGraph } from "@/lib/graph-store";
+import { getTemplate } from "@/lib/templates";
 
 const createSchema = z.object({
   name: z.string().trim().min(1, "Tên dự án không được trống").max(120),
+  /** Khóa mẫu kiến trúc (src/lib/templates.ts) — bỏ trống = dự án trống. */
+  template: z.string().max(40).optional(),
 });
 
 /**
@@ -45,9 +49,17 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message }, { status: 400 });
   }
-  const [row] = await db
-    .insert(projects)
-    .values({ ownerId: user.id, name: parsed.data.name })
-    .returning();
+  const template = parsed.data.template ? getTemplate(parsed.data.template) : undefined;
+  if (parsed.data.template && !template) {
+    return NextResponse.json({ error: "Không có mẫu này." }, { status: 400 });
+  }
+  const row = await db.transaction(async (tx) => {
+    const [created] = await tx
+      .insert(projects)
+      .values({ ownerId: user.id, name: parsed.data.name })
+      .returning();
+    if (template) await replaceGraph(tx, created.id, template.build());
+    return created;
+  });
   return NextResponse.json(row, { status: 201 });
 }

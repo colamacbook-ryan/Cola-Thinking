@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getNodeType } from "@/lib/node-types";
+import type { ArchTemplate } from "@/lib/templates";
+import TemplateGallery from "@/components/canvas/TemplateGallery";
 import {
   EmptyState,
   btnPrimary,
@@ -107,6 +109,8 @@ export default function ProjectList({
   const [newName, setNewName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [showTemplates, setShowTemplates] = useState(false);
+  const [templateBusy, setTemplateBusy] = useState<string | null>(null);
 
   const filtered = projects.filter((p) =>
     p.name.toLowerCase().includes(query.trim().toLowerCase()),
@@ -131,6 +135,24 @@ export default function ProjectList({
     setProjects([{ ...row, preview: { nodes: [], edges: [] } }, ...projects]);
     setNewName("");
     router.refresh();
+  }
+
+  async function createFromTemplate(template: ArchTemplate) {
+    setTemplateBusy(template.key);
+    setError("");
+    const res = await fetch("/api/projects", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: newName.trim() || template.name, template: template.key }),
+    });
+    if (!res.ok) {
+      setTemplateBusy(null);
+      setShowTemplates(false);
+      setError("Không tạo được dự án từ mẫu.");
+      return;
+    }
+    const row = (await res.json()) as ProjectRow;
+    router.push(`/project/${row.id}`);
   }
 
   async function renameProject(id: string, current: string) {
@@ -180,23 +202,42 @@ export default function ProjectList({
           <button type="submit" disabled={busy || !newName.trim()} className={btnPrimary}>
             ＋ Dự án mới
           </button>
+          <button type="button" onClick={() => setShowTemplates(true)} className={btnSecondary}>
+            🧩 Từ mẫu
+          </button>
         </form>
       </div>
       {error && <p className="mt-2 text-sm text-danger">{error}</p>}
+      {showTemplates && (
+        <TemplateGallery
+          title="Tạo dự án từ mẫu kiến trúc AI agent"
+          actionLabel="Tạo dự án"
+          busyKey={templateBusy}
+          onPick={createFromTemplate}
+          onClose={() => {
+            if (!templateBusy) setShowTemplates(false);
+          }}
+        />
+      )}
 
       {projects.length === 0 ? (
         <div className="mt-6">
           <EmptyState
             icon="▦"
-            title="Chưa có dự án nào — tạo dự án đầu tiên của bạn."
+            title="Chưa có dự án nào — bắt đầu từ một mẫu kiến trúc AI agent hoặc tạo dự án trống."
             action={
-              <button
-                type="button"
-                className={btnPrimary}
-                onClick={() => document.getElementById("new-project-name")?.focus()}
-              >
-                ＋ Tạo dự án mới
-              </button>
+              <div className="flex flex-wrap justify-center gap-2">
+                <button type="button" className={btnPrimary} onClick={() => setShowTemplates(true)}>
+                  🧩 Chọn mẫu kiến trúc
+                </button>
+                <button
+                  type="button"
+                  className={btnSecondary}
+                  onClick={() => document.getElementById("new-project-name")?.focus()}
+                >
+                  ＋ Dự án trống
+                </button>
+              </div>
             }
           />
         </div>

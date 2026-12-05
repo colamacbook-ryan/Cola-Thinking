@@ -12,7 +12,9 @@
  * tên bảng và cột theo đúng yêu cầu của better-auth/drizzle-adapter.
  * Cột mở rộng của user: phone, phoneVerified, role.
  */
+import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   doublePrecision,
   index,
@@ -172,15 +174,35 @@ export const nodes = pgTable(
     projectId: uuid("project_id")
       .notNull()
       .references(() => projects.id, { onDelete: "cascade" }),
-    // Loại node trong thư viện 20 loại — xem src/lib/node-types.ts
+    // Loại node trong thư viện — xem src/lib/node-types.ts
     type: text("type").notNull(),
     label: text("label").notNull().default(""),
     positionX: doublePrecision("position_x").notNull().default(0),
     positionY: doublePrecision("position_y").notNull().default(0),
+    // --- v2 (05/12/2026): phác thảo kiến trúc AI agent ---
+    // Mô tả dài (vai trò, trách nhiệm, input/output của thành phần).
+    description: text("description").notNull().default(""),
+    // "idea" | "planned" | "building" | "done" | "risk"
+    status: text("status").notNull().default("idea"),
+    // Màu ghi đè màu theo loại (#RRGGBB) — null = theo loại.
+    color: text("color"),
+    // Kích thước — chỉ node khung (group) dùng.
+    width: doublePrecision("width"),
+    height: doublePrecision("height"),
+    // Node khung chứa node này (vị trí khi đó tương đối với khung).
+    parentId: uuid("parent_id").references((): AnyPgColumn => nodes.id, {
+      onDelete: "set null",
+    }),
+    tags: text("tags").array().notNull().default(sql`'{}'::text[]`),
+    // Công nghệ / stack dự kiến (vd "Claude Sonnet 5.5", "pgvector").
+    tech: text("tech").notNull().default(""),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
-  (t) => [index("nodes_project_id_idx").on(t.projectId)],
+  (t) => [
+    index("nodes_project_id_idx").on(t.projectId),
+    index("nodes_parent_id_idx").on(t.parentId),
+  ],
 );
 
 export const edges = pgTable(
@@ -201,6 +223,10 @@ export const edges = pgTable(
     targetSide: text("target_side").notNull().default("left"),
     // Kiểu dây: "bezier" (cong) | "step" (góc vuông) | "straight" (thẳng).
     edgeStyle: text("edge_style").notNull().default("bezier"),
+    // v2: loại liên kết — "flow" | "control" | "tool-call" | "async" |
+    // "memory" | "depends" (xem EDGE_KINDS trong src/lib/node-types.ts).
+    kind: text("kind").notNull().default("flow"),
+    animated: boolean("animated").notNull().default(false),
     label: text("label").notNull().default(""),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),

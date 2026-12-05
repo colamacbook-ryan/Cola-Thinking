@@ -15,6 +15,13 @@
       "when": 1796363420883,
       "tag": "0001_keen_firestar",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796470563331,
+      "tag": "0002_canvas_v2",
+      "breakpoints": true
     }
   ]
 }

@@ -116,6 +116,52 @@ body {
   box-shadow: var(--shadow-overlay) !important;
   background: var(--color-surface) !important;
 }
+/* Canvas v2: cổng nối mờ, hiện rõ khi rê chuột / chọn / đang nối dây. */
+.cola-handle {
+  width: 10px !important;
+  height: 10px !important;
+  border: 2px solid #fff !important;
+  opacity: 0.25;
+  transition: opacity 120ms ease-out, transform 120ms ease-out;
+}
+.cola-handle-source {
+  background: var(--color-accent) !important;
+}
+.cola-handle-target {
+  background: var(--color-ink-3) !important;
+}
+.react-flow__node:hover .cola-handle,
+.react-flow__node.selected .cola-handle,
+.react-flow__handle.connectingto,
+.react-flow__handle.connectionindicator:hover {
+  opacity: 1;
+}
+.react-flow__handle.connectingto {
+  transform: scale(1.4);
+}
+.react-flow__node-group {
+  /* Vùng nằm dưới node thường; viền do GroupNode tự vẽ. */
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+.react-flow__selection {
+  background: rgb(109 94 240 / 0.06) !important;
+  border: 1px solid rgb(109 94 240 / 0.5) !important;
+}
+.cola-edge-animated {
+  animation: cola-dash 0.9s linear infinite;
+}
+@keyframes cola-dash {
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cola-edge-animated {
+    animation: none;
+  }
+}
 .react-flow__attribution {
   background: transparent !important;
   color: var(--color-ink-3) !important;
